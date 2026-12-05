@@ -1,0 +1,34 @@
+# Mascotas Limpiadoras — versión Phaser (pixel art)
+
+Versión gráfica del juego hecha con **Phaser 3 + Vite**. Las reglas y decisiones están en [`../contexto.md`](../contexto.md).
+
+## Requisitos
+- Node.js 20 o más reciente (probado con Node 22).
+
+## Comandos (desde la carpeta `juego/`)
+| Comando | Qué hace |
+|---|---|
+| `npm install` | Instala las dependencias (solo la primera vez). |
+| `npm run dev` | Abre el juego en modo desarrollo: http://localhost:5173 (se recarga solo al guardar cambios). |
+| `npm test` | Corre los tests del motor de reglas. |
+| `npm run build` | Genera la versión para publicar en `dist/`. |
+| `npm run preview` | Sirve la versión de `dist/` para probarla. |
+
+## Estructura
+```
+juego/
+├─ index.html              página que contiene el canvas
+├─ src/
+│  ├─ main.js              configuración de Phaser (pixel art, escalado)
+│  ├─ config.js            resolución, fuente, colores, mascotas
+│  ├─ scenes/              Boot → Menú → Juego
+│  ├─ logic/               reglas en JS puro (sin Phaser): dado, plano de la casa…
+│  ├─ data/                escenario_default.json (mismo contenido que datos_escenario.xlsx)
+│  └─ art/pixelSprites.js  arte provisional dibujado con código
+├─ public/assets/          aquí irán los PNG/sonidos definitivos
+└─ tests/                  tests de Vitest
+```
+
+## Estado
+- ✅ Fase 0: proyecto base, menú y plano de la casa generado desde los datos.
+- ⏳ Fase 1: motor de reglas (turnos, movimiento, limpieza, recompensas, intercambio).

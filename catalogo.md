@@ -46,9 +46,19 @@ Salta de un lado a otro sin perder el ritmo.
 
 ## 🏠 La casa (escenario por defecto)
 
-**5 habitaciones · 22 objetos · 70 FS en total · 10 rondas**
+**Recibidor + 5 habitaciones · 22 objetos · 70 FS en total · 10 rondas**
 
 🟤 = 1 ficha de suciedad · ⚠️ = objeto delicado (resta al dado)
+
+### Plano
+```
+ [Dormitorio] ── [  Baño   ] ── [ Cocina ]
+      │               │              │
+ [   Sala   ] ── [Recibidor] ── [Comedor ]
+```
+- Cada habitación es una **casilla**. Cada turno una mascota se mueve **1 casilla** por las líneas del plano.
+- Todas empiezan en el **Recibidor** 🚪, que no tiene objetos.
+- Desde el Recibidor se llega en 1 movimiento a Sala, Baño y Comedor. Cocina y Dormitorio están a 2.
 
 ### 1. Sala — 14 FS
 | Objeto | FS | Penalización | Nota |
@@ -98,8 +108,11 @@ Salta de un lado a otro sin perder el ritmo.
 
 ## 🎁 Recompensas
 
-Al dejar una habitación sin suciedad, la mascota que la terminó roba **1 carta** del mazo de recompensas.
-El mazo tiene **14 cartas**: 9 consumibles y 5 objetos de limpieza. Como hay 5 habitaciones, en cada partida salen como máximo 5 recompensas.
+Al dejar una habitación sin suciedad:
+- la mascota que la terminó roba **1 carta** del mazo de recompensas;
+- **todas las mascotas en esa habitación** ganan **1 movimiento extra**.
+
+El mazo tiene **17 cartas**: 11 consumibles y 6 objetos de limpieza. Como hay 5 habitaciones con objetos, en cada partida salen como máximo 5 recompensas.
 
 ### 🍖 Consumibles (un solo uso, van a la mochila)
 
@@ -109,8 +122,10 @@ El mazo tiene **14 cartas**: 9 consumibles y 5 objetos de limpieza. Como hay 5 h
 | **Galleta** | 3 | `bonus` +2 — Suma **2 puntos** a la tirada actual. | Después de tirar, antes de terminar de asignar. |
 | **Hueso de goma** | 2 | `relanzar` — **Repite la tirada**. | Tras sacar X o un número bajo, antes de asignar puntos. |
 | **Siesta corta** | 1 | `turno_extra` — Al terminar este turno, **juegas otro**. | En cualquier momento de tu turno. |
+| **Ración de premios** | 2 | `mover_extra` 1 — Te mueves **1 habitación más** este turno. | Antes o después de limpiar. |
 
 > *Ración de comida:* una mascota con la panza llena no se distrae.
+> *Ración de premios:* ¡nada motiva más a correr que un premio!
 > *Siesta corta:* una pequeña siesta recarga energías para seguir limpiando.
 
 ### 🧽 Objetos de limpieza (equipo, quedan con la mascota)
@@ -121,14 +136,20 @@ El mazo tiene **14 cartas**: 9 consumibles y 5 objetos de limpieza. Como hay 5 h
 | **Guantes suaves** | 1 | `ignorar_fragil` — **Ignoras las penalizaciones** de objetos delicados. | Permanente |
 | **Plumero** | 1 | `reducir_fragil` 1 — Las penalizaciones se **reducen en 1**. | Permanente |
 | **Esponja mágica** | 1 | `dado_extra` d4 — Lanzas **1d4 extra** en cada tirada. | 3 usos |
+| **Patineta** | 1 | `movimiento_extra` 1 — Te mueves **1 habitación más** cada turno. | Permanente |
 
 **Combinaciones interesantes:**
 - **Guantes suaves en el perro:** convierte a la mascota más fuerte en experta en objetos delicados.
 - **Trapito en el conejo:** más puntos para repartir entre dos objetos.
 - **Esponja mágica en el perro:** d6 + d4 + d4, el turno más potente posible.
-- **Plumero en el gato:** no le sirve (ya ignora penalizaciones). ¡Mejor dárselo a otro!
+- **Plumero en el gato:** no le sirve (ya ignora penalizaciones). Además, los objetos de limpieza no se pueden pasar, así que conviene pensar quién termina cada habitación.
+- **Patineta en el perro:** llega rápido a las habitaciones grandes y lejanas.
 
-> Nota: en el prototipo, las cartas las recibe la mascota que terminó la habitación y no se pueden intercambiar (pendiente de decidir).
+### 🔄 Intercambio de consumibles
+- **Una vez por turno**, la mascota activa puede pasar un consumible.
+- **Misma habitación:** puede **regalarlo** o **intercambiarlo**.
+- **Habitaciones distintas:** solo puede **intercambiar** (uno por uno).
+- Los **objetos de limpieza** no se pueden pasar.
 
 ---
 
@@ -137,3 +158,4 @@ El mazo tiene **14 cartas**: 9 consumibles y 5 objetos de limpieza. Como hay 5 h
 Con las 3 mascotas, el equipo limpia en promedio ≈ **9–10 FS por ronda** (antes de penalizaciones y recompensas).
 70 FS ÷ 10 rondas = 7 FS por ronda necesarias, así que hay margen, pero las X y los objetos delicados lo reducen.
 Con menos mascotas conviene **subir el número de rondas** en el menú.
+⚠️ Este cálculo es de antes del movimiento: ahora se pierden turnos caminando entre habitaciones, así que probablemente haya que **subir las rondas** tras las primeras pruebas.

@@ -1,0 +1,293 @@
+{
+  "Config": [
+    {
+      "clave": "rondas",
+      "valor": 10
+    },
+    {
+      "clave": "recompensas_por_habitacion",
+      "valor": 1
+    },
+    {
+      "clave": "movimiento_por_turno",
+      "valor": 1
+    }
+  ],
+  "Habitaciones": [
+    {
+      "id": "recibidor",
+      "nombre": "Recibidor",
+      "orden": 0,
+      "col": 1,
+      "fila": 1,
+      "conecta": "sala,comedor,bano",
+      "inicio": 1
+    },
+    {
+      "id": "sala",
+      "nombre": "Sala",
+      "orden": 1,
+      "col": 0,
+      "fila": 1,
+      "conecta": "recibidor,dormitorio",
+      "inicio": 0
+    },
+    {
+      "id": "cocina",
+      "nombre": "Cocina",
+      "orden": 2,
+      "col": 2,
+      "fila": 0,
+      "conecta": "bano,comedor",
+      "inicio": 0
+    },
+    {
+      "id": "bano",
+      "nombre": "Baño",
+      "orden": 3,
+      "col": 1,
+      "fila": 0,
+      "conecta": "dormitorio,cocina,recibidor",
+      "inicio": 0
+    },
+    {
+      "id": "dormitorio",
+      "nombre": "Dormitorio",
+      "orden": 4,
+      "col": 0,
+      "fila": 0,
+      "conecta": "sala,bano",
+      "inicio": 0
+    },
+    {
+      "id": "comedor",
+      "nombre": "Comedor",
+      "orden": 5,
+      "col": 2,
+      "fila": 1,
+      "conecta": "recibidor,cocina",
+      "inicio": 0
+    }
+  ],
+  "Objetos": [
+    {
+      "habitacion_id": "sala",
+      "nombre": "Sofá",
+      "fs": 4,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "sala",
+      "nombre": "Alfombra",
+      "fs": 5,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "sala",
+      "nombre": "Mesa de centro",
+      "fs": 3,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "sala",
+      "nombre": "Florero",
+      "fs": 2,
+      "penalizacion": 1,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "cocina",
+      "nombre": "Mesa",
+      "fs": 4,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "cocina",
+      "nombre": "Silla",
+      "fs": 2,
+      "penalizacion": 0,
+      "cantidad": 2
+    },
+    {
+      "habitacion_id": "cocina",
+      "nombre": "Vasos",
+      "fs": 3,
+      "penalizacion": 2,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "cocina",
+      "nombre": "Piso",
+      "fs": 5,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "bano",
+      "nombre": "Lavamanos",
+      "fs": 3,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "bano",
+      "nombre": "Espejo",
+      "fs": 2,
+      "penalizacion": 1,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "bano",
+      "nombre": "Tina",
+      "fs": 5,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "bano",
+      "nombre": "Toalla",
+      "fs": 2,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "dormitorio",
+      "nombre": "Cama",
+      "fs": 5,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "dormitorio",
+      "nombre": "Alfombra",
+      "fs": 3,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "dormitorio",
+      "nombre": "Lámpara",
+      "fs": 2,
+      "penalizacion": 1,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "dormitorio",
+      "nombre": "Ropero",
+      "fs": 3,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "comedor",
+      "nombre": "Mesa",
+      "fs": 4,
+      "penalizacion": 0,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "comedor",
+      "nombre": "Silla",
+      "fs": 2,
+      "penalizacion": 0,
+      "cantidad": 2
+    },
+    {
+      "habitacion_id": "comedor",
+      "nombre": "Vajilla",
+      "fs": 4,
+      "penalizacion": 2,
+      "cantidad": 1
+    },
+    {
+      "habitacion_id": "comedor",
+      "nombre": "Ventanal",
+      "fs": 3,
+      "penalizacion": 1,
+      "cantidad": 1
+    }
+  ],
+  "Consumibles": [
+    {
+      "nombre": "Ración de comida",
+      "efecto": "evitar_x",
+      "valor": 0,
+      "cantidad": 3,
+      "descripcion": "Si sale X, cómela y vuelve a tirar."
+    },
+    {
+      "nombre": "Galleta",
+      "efecto": "bonus",
+      "valor": 2,
+      "cantidad": 3,
+      "descripcion": "+2 a tu tirada actual."
+    },
+    {
+      "nombre": "Hueso de goma",
+      "efecto": "relanzar",
+      "valor": 0,
+      "cantidad": 2,
+      "descripcion": "Vuelve a tirar el dado."
+    },
+    {
+      "nombre": "Siesta corta",
+      "efecto": "turno_extra",
+      "valor": 0,
+      "cantidad": 1,
+      "descripcion": "Juegas otro turno al terminar este."
+    },
+    {
+      "nombre": "Ración de premios",
+      "efecto": "mover_extra",
+      "valor": 1,
+      "cantidad": 2,
+      "descripcion": "Muévete 1 habitación más este turno (antes o después de limpiar)."
+    }
+  ],
+  "Limpieza": [
+    {
+      "nombre": "Trapito",
+      "efecto": "bonus",
+      "valor": 1,
+      "usos": "",
+      "cantidad": 2,
+      "descripcion": "+1 a todas tus tiradas."
+    },
+    {
+      "nombre": "Guantes suaves",
+      "efecto": "ignorar_fragil",
+      "valor": 0,
+      "usos": "",
+      "cantidad": 1,
+      "descripcion": "Ignoras penalizaciones de objetos delicados."
+    },
+    {
+      "nombre": "Plumero",
+      "efecto": "reducir_fragil",
+      "valor": 1,
+      "usos": "",
+      "cantidad": 1,
+      "descripcion": "Reduce en 1 la penalización de objetos delicados."
+    },
+    {
+      "nombre": "Esponja mágica",
+      "efecto": "dado_extra",
+      "valor": 4,
+      "usos": 3,
+      "cantidad": 1,
+      "descripcion": "Lanza 1d4 extra (3 usos)."
+    },
+    {
+      "nombre": "Patineta",
+      "efecto": "movimiento_extra",
+      "valor": 1,
+      "usos": "",
+      "cantidad": 1,
+      "descripcion": "Te mueves 1 habitación más cada turno."
+    }
+  ]
+}
