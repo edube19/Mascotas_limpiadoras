@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { ANCHO, ALTO, FUENTE, COLORES, MASCOTAS } from '../config.js';
-import escenario from '../data/escenario_default.json';
+import { escenarioActual } from '../data/almacen.js';
 import { construirGrafo, listarConexiones, habitacionInicial } from '../logic/casa.js';
+
+let escenario;
 
 // Fase 0: dibuja el plano de la casa desde los datos y coloca a las mascotas en el inicio.
 // La lógica de turnos llega en la fase 1 y la interacción en la fase 3.
@@ -12,6 +14,7 @@ export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
   create() {
+    escenario = escenarioActual().datos;
     const habitaciones = escenario.Habitaciones;
     const grafo = construirGrafo(habitaciones);
     const cols = Math.max(...habitaciones.map((h) => h.col)) + 1;

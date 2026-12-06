@@ -11,10 +11,23 @@
     html, body { margin: 0; height: 100%; background: #1d1724; }
     #juego { width: 100vw; height: 100vh; }
     canvas { image-rendering: pixelated; }
+    #panel { position: fixed; inset: 0; background: #0009; display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+    #panel[hidden] { display: none; }
+    #panel .caja { background: #2a2136; color: #fff6e6; border: 4px solid #ffcc4d; box-shadow: 0 0 0 4px #15101b; max-width: 640px; width: 100%; max-height: 85vh; overflow: auto; padding: 20px; font: 12px/1.7 system-ui, sans-serif; }
+    #panel h2, #panel h3, #panel button { font-family: "Press Start 2P", monospace; }
+    #panel h2 { font-size: 14px; color: #ffcc4d; margin: 0 0 12px; line-height: 1.5; }
+    #panel h3 { font-size: 10px; margin: 14px 0 6px; }
+    #panel ul { margin: 0; padding-left: 20px; }
+    #panel ul.errores li { color: #ff9a8a; }
+    #panel ul.avisos li { color: #c9b8a6; }
+    #panel .botones { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
+    #panel button { font-size: 10px; padding: 10px 14px; border: 0; background: #4a3d5c; color: #fff6e6; cursor: pointer; }
+    #panel button.principal { background: #ffcc4d; color: #1d1724; }
   </style>
 </head>
 <body>
   <div id="juego"></div>
+  <div id="panel" hidden></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
