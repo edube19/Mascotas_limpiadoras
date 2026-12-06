@@ -46,7 +46,7 @@ Salta de un lado a otro sin perder el ritmo.
 
 ## 🏠 La casa (escenario por defecto)
 
-**Recibidor + 5 habitaciones · 22 objetos · 70 FS en total · 10 rondas**
+**Recibidor + 5 habitaciones · 22 objetos · 70 FS en total · 13 rondas**
 
 🟤 = 1 ficha de suciedad · ⚠️ = objeto delicado (resta al dado)
 
@@ -155,7 +155,17 @@ El mazo tiene **17 cartas**: 11 consumibles y 6 objetos de limpieza. Como hay 5 
 
 ## 📊 Balance (referencia rápida)
 
-Con las 3 mascotas, el equipo limpia en promedio ≈ **9–10 FS por ronda** (antes de penalizaciones y recompensas).
-70 FS ÷ 10 rondas = 7 FS por ronda necesarias, así que hay margen, pero las X y los objetos delicados lo reducen.
+Con las 3 mascotas, el equipo limpia en promedio ≈ **9–10 FS por ronda** cuando no tiene que caminar (antes de penalizaciones y recompensas).
+Con movimiento se pierden turnos yendo de una habitación a otra, por eso el juego trae **13 rondas**.
+
+Simulación con un bot sencillo (las 3 mascotas van juntas, casi no usan cartas), 2000 partidas:
+
+| Rondas | Victorias del bot |
+|---|---|
+| 10 | 2 % |
+| 12 | 34 % |
+| **13** | **≈ 60 %** |
+| 14 | 81 % |
+
+Un jugador que reparta a las mascotas y use bien las cartas debería ganar más seguido que el bot.
 Con menos mascotas conviene **subir el número de rondas** en el menú.
-⚠️ Este cálculo es de antes del movimiento: ahora se pierden turnos caminando entre habitaciones, así que probablemente haya que **subir las rondas** tras las primeras pruebas.
