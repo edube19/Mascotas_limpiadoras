@@ -3,11 +3,13 @@ import { ANCHO, FUENTE, COLORES, MASCOTAS } from '../config.js';
 import { escenarioActual } from '../data/almacen.js';
 import { Partida, ErrorJuego } from '../logic/motor.js';
 import { listarConexiones } from '../logic/casa.js';
-import { crearBoton } from '../ui/boton.js';
+import { crearBoton, crearBotonSonido } from '../ui/boton.js';
+import { sonar } from '../audio/sonidos.js';
+import { chispas, textoFlotante, destello, cartaVoladora, PROF } from '../fx/efectos.js';
 import { mostrarPanel } from '../ui/panel.js';
 import { abrirIntercambio, mostrarDetalleMascota } from '../ui/intercambio.js';
 
-// Pantalla de juego (fase 3: arte provisional).
+// Pantalla de juego (arte provisional; animaciones y sonidos desde la fase 4).
 // Toda la lógica vive en Partida; esta escena solo dibuja el estado y traduce clics en acciones.
 
 const MAPA = { x: 8, y: 30, ancho: 420, alto: 272, sep: 10 };
@@ -15,6 +17,8 @@ const PANEL = { x: 436, y: 30, ancho: 196 };
 const ABAJO = { y: 308 };
 const T = (tam, color = COLORES.texto, extra = {}) => ({ fontFamily: FUENTE, fontSize: `${tam}px`, color, ...extra });
 const COLOR_DADO = { d6: [0xfff6e6, '#1d1724'], d4: [0xf0a050, '#1d1724'], X: [0xc2483d, '#fff6e6'] };
+const CARAS_D6 = [1, 2, 3, 4, 5, 'X'];
+const COLORES_CONFETI = [0xffcc4d, 0x8fe39a, 0x7fc8f0, 0xf08aa0, 0xffffff];
 
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
@@ -26,6 +30,11 @@ export class GameScene extends Phaser.Scene {
     this.error = null;
     this.seleccion = null; // id de mascota que está usando su movimiento extra fuera de turno
     this.terminando = false;
+    this.rodarDado = false; // la próxima vez que se dibuje el dado, se anima
+    this.timerDado = null;
+    this.posObjetos = {}; // uid → posición de su fila en el plano (para los efectos)
+    this.limpioVisto = 0; // % que muestra la barra (se anima hacia el real)
+    this.cameras.main.fadeIn(250, 29, 23, 36);
 
     this.calcularPlano();
 
@@ -39,7 +48,7 @@ export class GameScene extends Phaser.Scene {
     this.flecha = this.add.text(0, 0, '▼', T(8, COLORES.acento)).setOrigin(0.5, 1);
     this.capaPanel = this.add.container(0, 0);
     this.capaAbajo = this.add.container(0, 0);
-    this.capaToasts = this.add.container(0, 0);
+    this.capaToasts = this.add.container(0, 0).setDepth(PROF.avisos);
 
     // Barra superior fija
     this.textoRonda = this.add.text(8, 10, '', T(10, COLORES.acento));
@@ -47,6 +56,7 @@ export class GameScene extends Phaser.Scene {
     this.textoBarra = this.add.text(0, 10, '', T(6, COLORES.textoSuave));
     crearBoton(this, ANCHO - 8, 4, 'MENÚ', { tam: 6, origen: [1, 0], accion: () => this.salir() });
     crearBoton(this, ANCHO - 54, 4, 'HISTORIAL', { tam: 6, origen: [1, 0], accion: () => this.verHistorial() });
+    crearBotonSonido(this, ANCHO - 128, 4, { origen: [1, 0] });
 
     this.refrescar();
   }
@@ -156,6 +166,7 @@ export class GameScene extends Phaser.Scene {
     for (const e of this.p.sacarEventos()) {
       this.registro.push(e.texto);
       this.toastPorEvento(e);
+      this.efectoPorEvento(e);
     }
     // El movimiento extra de otra mascota caduca al cambiar de turno
     if (this.seleccion && !(this.p.movimientosFueraDeTurno.get(this.seleccion) > 0)) this.seleccion = null;
@@ -180,10 +191,22 @@ export class GameScene extends Phaser.Scene {
 
   dibujarBarra() {
     const p = this.p;
-    this.textoRonda.setText(`RONDA ${p.ronda}/${p.maxRondas}`);
+    const urgente = p.maxRondas - p.ronda < 2 && p.fase !== 'fin';
+    this.textoRonda.setText(`RONDA ${p.ronda}/${p.maxRondas}`).setColor(urgente ? '#ff9a8a' : COLORES.acento);
+    const limpio = (p.suciedadInicial - p.suciedadTotal) / p.suciedadInicial;
+    if (limpio === this.limpioVisto) return this.pintarBarra(limpio);
+    // La barra crece poco a poco hasta el valor real
+    this.tweenBarra?.stop();
+    this.tweenBarra = this.tweens.addCounter({
+      from: this.limpioVisto, to: limpio, duration: 500, ease: 'Quad.out',
+      onUpdate: (tw) => this.pintarBarra(tw.getValue()),
+    });
+    this.limpioVisto = limpio;
+  }
+
+  pintarBarra(limpio) {
     const x = 150;
     const w = 180;
-    const limpio = (p.suciedadInicial - p.suciedadTotal) / p.suciedadInicial;
     this.barra.clear().fillStyle(0x3b2f4a).fillRect(x, 11, w, 8).fillStyle(0x6fcf7f).fillRect(x, 11, Math.round(w * limpio), 8);
     this.textoBarra.setPosition(x + w + 8, 12).setText(`${Math.round(limpio * 100)}% limpio`);
   }
@@ -245,6 +268,7 @@ export class GameScene extends Phaser.Scene {
       // Objetos
       let y = r.y + 20;
       for (const o of hab.objetos) {
+        this.posObjetos[o.uid] = { x: r.x + 6, derecha: r.right, y, hab: hab.id };
         const pen = p.penalizacionPara(activa, o);
         const clicable = p.fase === 'asignar' && !p.motivoNoAsignar(o.uid);
         if (clicable) {
@@ -283,6 +307,9 @@ export class GameScene extends Phaser.Scene {
     const c = this.capaPanel;
     this.tweens.killTweensOf(c.list);
     c.removeAll(true);
+    // Si el dado estaba rodando, su animación se cancela (los dados viejos ya no existen)
+    if (this.timerDado) this.time.removeEvent(this.timerDado);
+    this.timerDado = null;
     const m = p.mascotaActiva;
     const x = PANEL.x;
     const w = PANEL.ancho;
@@ -305,17 +332,21 @@ export class GameScene extends Phaser.Scene {
 
     // Dado
     if (p.tirada && p.fase !== 'accion') {
-      p.tirada.dados.forEach((d, i) => {
-        const [fondo, color] = d.valor === 'X' ? COLOR_DADO.X : COLOR_DADO[d.tipo] ?? [0x8fe39a, '#1d1724'];
-        const dx = x + i * 26;
-        add(this.add.rectangle(dx, y, 22, 22, fondo).setOrigin(0).setStrokeStyle(2, 0x15101b));
-        add(this.add.text(dx + 11, y + 11, String(d.valor), T(10, color)).setOrigin(0.5));
-        add(this.add.text(dx + 11, y + 26, d.tipo, T(5, COLORES.textoSuave)).setOrigin(0.5, 0));
+      const dados = p.tirada.dados.map((d, i) => {
+        const dx = x + i * 26 + 11;
+        const caja = add(this.add.rectangle(dx, y + 11, 22, 22, 0).setStrokeStyle(2, 0x15101b));
+        const texto = add(this.add.text(dx, y + 11, '', T(10)).setOrigin(0.5));
+        add(this.add.text(dx, y + 26, d.tipo, T(5, COLORES.textoSuave)).setOrigin(0.5, 0));
+        return { d, caja, texto };
       });
+      const puntos = [];
       if (p.fase === 'asignar') {
-        add(this.add.text(x + w, y + 2, `${p.tirada.restantes}`, T(14, COLORES.acento)).setOrigin(1, 0));
-        add(this.add.text(x + w, y + 20, 'puntos', T(5, COLORES.textoSuave)).setOrigin(1, 0));
+        puntos.push(add(this.add.text(x + w, y + 2, `${p.tirada.restantes}`, T(14, COLORES.acento)).setOrigin(1, 0)));
+        puntos.push(add(this.add.text(x + w, y + 20, 'puntos', T(5, COLORES.textoSuave)).setOrigin(1, 0)));
       }
+      if (this.rodarDado) this.animarDado(dados, puntos);
+      else dados.forEach((c) => this.pintarCara(c, c.d.valor));
+      this.rodarDado = false;
       y += 38;
     }
 
@@ -421,19 +452,90 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Pinta una cara del dado (número o X) con su color. */
+  pintarCara({ d, caja, texto }, valor) {
+    if (!caja.scene || !texto.scene) return;
+    const [fondo, color] = valor === 'X' ? COLOR_DADO.X : COLOR_DADO[d.tipo] ?? [0x8fe39a, '#1d1724'];
+    caja.setFillStyle(fondo);
+    texto.setText(String(valor)).setColor(color);
+  }
+
+  /** El dado gira y cambia de cara unas veces antes de mostrar el resultado. */
+  animarDado(dados, puntos) {
+    const vueltas = 9;
+    puntos.forEach((t) => t.setAlpha(0));
+    sonar('dado');
+    const caraAlAzar = (d) => (d.tipo === 'd6' ? CARAS_D6[Math.floor(Math.random() * 6)] : 1 + Math.floor(Math.random() * Number(d.tipo.slice(1))));
+    dados.forEach((c, i) => {
+      this.pintarCara(c, caraAlAzar(c.d));
+      this.tweens.add({ targets: [c.caja, c.texto], angle: 360, duration: vueltas * 55, ease: 'Cubic.out' });
+      this.tweens.add({ targets: [c.caja, c.texto], y: '-=8', duration: 140, yoyo: true, repeat: 1, delay: i * 40, ease: 'Quad.out' });
+    });
+    let restantes = vueltas;
+    const evento = this.time.addEvent({
+      delay: 55, repeat: vueltas - 1,
+      callback: () => {
+        if (this.timerDado !== evento) return; // el panel se redibujó: estos dados ya no existen
+        restantes--;
+        if (restantes > 0) return dados.forEach((c) => this.pintarCara(c, caraAlAzar(c.d)));
+        // Resultado final
+        sonar('dado_fin');
+        dados.forEach((c) => {
+          this.pintarCara(c, c.d.valor);
+          c.caja.setAngle(0);
+          c.texto.setAngle(0);
+          this.tweens.add({ targets: [c.caja, c.texto], scale: 1.3, duration: 90, yoyo: true });
+        });
+        puntos.forEach((t) => this.tweens.add({ targets: t, alpha: 1, duration: 200 }));
+        this.timerDado = null;
+      },
+    });
+    this.timerDado = evento;
+  }
+
+  /** Las mascotas caminan dando saltitos hasta su sitio y levantan polvo al llegar. */
   colocarMascotas() {
     for (const m of this.p.mascotas) {
       const spr = this.sprites[m.id];
       const pos = this.posicionMascota(m);
-      if (spr.x === pos.x && spr.y === pos.y) continue;
-      this.tweens.killTweensOf(spr);
-      this.tweens.add({ targets: spr, x: pos.x, y: pos.y, duration: 350, ease: 'Sine.inOut' });
+      if (spr.destino?.x === pos.x && spr.destino?.y === pos.y) continue;
+      if (!spr.destino && spr.x === pos.x && spr.y === pos.y) continue;
+      spr.destino = pos;
+      spr.paseo?.stop();
+      const desde = { x: spr.x, y: spr.y };
+      const dist = Phaser.Math.Distance.Between(desde.x, desde.y, pos.x, pos.y);
+      const saltos = Math.max(1, Math.round(dist / 32));
+      const duracion = Phaser.Math.Clamp(dist * 3.2, 220, 750);
+      if (dist > 40) sonar('pasos', saltos, duracion / 1000 / saltos);
+      spr.setFlipX(pos.x < desde.x);
+      spr.paseo = this.tweens.addCounter({
+        from: 0, to: 1, duration: duracion,
+        onUpdate: (tw) => {
+          const v = tw.getValue();
+          spr.x = desde.x + (pos.x - desde.x) * v;
+          spr.y = desde.y + (pos.y - desde.y) * v - Math.abs(Math.sin(v * Math.PI * saltos)) * 6;
+          spr.angle = Math.sin(v * Math.PI * saltos * 2) * 6;
+        },
+        onComplete: () => {
+          spr.setPosition(pos.x, pos.y).setAngle(0);
+          if (dist > 40) chispas(this, pos.x, pos.y + 10, { textura: 'polvo', cantidad: 6, colores: [0xd8c8b0, 0xb8a890], velocidad: [15, 35], angulo: [180, 360], gravedad: 40, vida: 380, escala: [1, 0.3] });
+        },
+      });
     }
+  }
+
+  /** Saltito de una mascota (turno, movimiento extra…). */
+  saltar(id, alto = 8, veces = 1) {
+    const spr = this.sprites[id];
+    if (!spr || spr.paseo?.isPlaying()) return;
+    this.tweens.add({ targets: spr, scaleY: 1.2, scaleX: 1.3, duration: 70, yoyo: true });
+    this.tweens.add({ targets: spr, y: spr.y - alto, duration: 140, yoyo: true, repeat: veces - 1, ease: 'Quad.out' });
   }
 
   // ───────────────────────── avisos grandes ─────────────────────────
 
   toastPorEvento(e) {
+    const retraso = e.tipo === 'x' ? 520 : 0; // la X se anuncia cuando el dado termina de rodar
     const textos = {
       turno: [`TURNO: ${this.p.mascota(e.mascota)?.nombre.toUpperCase()}`, COLORES.texto],
       x: ['¡X! SE DISTRAJO', '#ff9a8a'],
@@ -449,8 +551,98 @@ export class GameScene extends Phaser.Scene {
     })).setOrigin(0.5).setAlpha(0);
     this.capaToasts.add(t);
     this.tweens.add({
-      targets: t, alpha: 1, y: t.y - 10, duration: 200, delay: enCola * 650,
+      targets: t, alpha: 1, y: t.y - 10, duration: 200, delay: retraso + enCola * 650,
       onComplete: () => this.tweens.add({ targets: t, alpha: 0, y: t.y - 16, delay: 650, duration: 250, onComplete: () => t.destroy() }),
     });
+  }
+
+  // ───────────────────────── efectos y sonidos ─────────────────────────
+
+  efectoPorEvento(e) {
+    const p = this.p;
+    const spr = e.mascota ? this.sprites[e.mascota] : null;
+    switch (e.tipo) {
+      case 'turno':
+        sonar('turno');
+        this.time.delayedCall(120, () => this.saltar(e.mascota, 8, 2));
+        break;
+      case 'tirada':
+      case 'x':
+        this.rodarDado = true;
+        if (e.tipo === 'x') {
+          this.time.delayedCall(520, () => {
+            sonar('x');
+            this.cameras.main.shake(220, 0.008);
+            if (spr) this.tweens.add({ targets: spr, angle: 360, duration: 500, ease: 'Cubic.out', onComplete: () => spr.setAngle(0) });
+          });
+        }
+        break;
+      case 'limpiar': {
+        const pos = this.posObjetos[e.objeto];
+        if (!pos) break;
+        const obj = p.objeto(e.objeto);
+        if (e.limpia > 0) {
+          sonar('limpiar');
+          // Las manchas limpiadas saltan y desaparecen entre chispas
+          for (let k = 0; k < e.limpia; k++) {
+            const i = obj.fs + k;
+            const mx = pos.derecha - 9 - i * 7;
+            const mancha = this.add.image(mx, pos.y + 3, 'mancha').setDepth(PROF.particulas);
+            this.tweens.add({ targets: mancha, y: mancha.y - 10, scale: 2, alpha: 0, angle: 90, duration: 380, delay: k * 70, ease: 'Quad.out', onComplete: () => mancha.destroy() });
+            this.time.delayedCall(k * 70, () => chispas(this, mx, pos.y + 3, { cantidad: 6, velocidad: [25, 60], vida: 420 }));
+          }
+          textoFlotante(this, pos.derecha - 30, pos.y, `-${e.limpia} FS`, '#8fe39a');
+        } else {
+          sonar('delicado');
+          textoFlotante(this, pos.derecha - 40, pos.y, '¡Delicado! 0 FS', '#ff9a8a');
+        }
+        if (spr) this.tweens.add({ targets: spr, angle: { from: -12, to: 12 }, duration: 70, yoyo: true, repeat: 2, onComplete: () => spr.setAngle(0) });
+        break;
+      }
+      case 'habitacion_limpia': {
+        const r = this.rects[e.habitacion];
+        sonar('habitacion');
+        destello(this, r, 0xffffff, 0.85, 600);
+        chispas(this, r.centerX, r.centerY, { textura: 'confeti', cantidad: 40, colores: COLORES_CONFETI, velocidad: [60, 160], gravedad: 220, vida: 1100, escala: [1.5, 1] });
+        break;
+      }
+      case 'recompensa': {
+        const m = p.mascota(e.mascota);
+        const r = this.rects[m.ubicacion];
+        const i = p.mascotas.indexOf(m);
+        const ancho = Math.floor(MAPA.ancho / 3) - 4;
+        const enCola = this.capaToasts.length;
+        cartaVoladora(this, e.carta, r.centerX, r.centerY, MAPA.x + i * (ancho + 6) + 14, ABAJO.y + 16, {
+          retraso: 300 + enCola * 250, alAparecer: () => sonar('recompensa'),
+        });
+        break;
+      }
+      case 'movimiento_extra':
+        this.time.delayedCall(700, () => { sonar('mover_extra'); this.saltar(e.mascota, 10); });
+        break;
+      case 'usar':
+        sonar('usar');
+        if (spr) chispas(this, spr.x, spr.y, { cantidad: 14, colores: [0xffcc4d, 0xffffff], velocidad: [30, 80], gravedad: -60, vida: 600 });
+        break;
+      case 'intercambio':
+        sonar('intercambio');
+        for (const id of [e.de, e.a]) {
+          const s = this.sprites[id];
+          chispas(this, s.x, s.y, { cantidad: 10, colores: [0x7fc8f0, 0xffffff], velocidad: [20, 60], gravedad: -40, vida: 500 });
+        }
+        break;
+      case 'ronda': {
+        const urgente = p.maxRondas - p.ronda < 2;
+        sonar('ronda', urgente);
+        this.tweens.add({ targets: this.textoRonda, scale: 1.25, duration: 160, yoyo: true, repeat: urgente ? 2 : 0 });
+        break;
+      }
+      case 'pierde_turno':
+      case 'gastado':
+        if (spr) this.tweens.add({ targets: spr, alpha: 0.4, duration: 150, yoyo: true, repeat: 1 });
+        break;
+      default:
+        break;
+    }
   }
 }

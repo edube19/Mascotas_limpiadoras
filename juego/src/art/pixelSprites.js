@@ -95,4 +95,9 @@ export function crearTexturasProvisionales(scene) {
     'kdddk.',
     '.kkk..',
   ], { k: '#3a2414', d: '#7a4b28', l: '#a0683c' });
+
+  // Partículas (blancas: se tiñen al usarlas)
+  crearTexturaPixel(scene, 'chispa', ['..w..', '..w..', 'wwwww', '..w..', '..w..'], { w: '#ffffff' });
+  crearTexturaPixel(scene, 'polvo', ['.ww.', 'wwww', 'wwww', '.ww.'], { w: '#ffffff' });
+  crearTexturaPixel(scene, 'confeti', ['ww', 'ww', 'ww'], { w: '#ffffff' });
 }

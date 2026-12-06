@@ -3,13 +3,15 @@ import { ANCHO, ALTO, FUENTE, COLORES, MASCOTAS } from '../config.js';
 import { escenarioActual, usarEscenario, restaurarPorDefecto } from '../data/almacen.js';
 import { leerExcel } from '../data/escenario.js';
 import { mostrarPanel, elegirArchivo } from '../ui/panel.js';
-import { crearBoton } from '../ui/boton.js';
+import { crearBoton, crearBotonSonido } from '../ui/boton.js';
+import { sonar } from '../audio/sonidos.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
   create() {
     const cx = ANCHO / 2;
+    this.cameras.main.fadeIn(250, 29, 23, 36);
     if (!this.registry.has('mascotas')) this.registry.set('mascotas', Object.keys(MASCOTAS));
 
     this.add.text(cx, 44, 'MASCOTAS', { fontFamily: FUENTE, fontSize: '28px', color: COLORES.acento }).setOrigin(0.5);
@@ -44,7 +46,8 @@ export class MenuScene extends Phaser.Scene {
     });
 
     this.textoFuente = this.add.text(6, ALTO - 6, '', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(0, 1);
-    this.add.text(ANCHO - 6, ALTO - 6, 'fase 3', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(1);
+    crearBotonSonido(this, ANCHO - 6, 6, { origen: [1, 0] });
+    this.add.text(ANCHO - 6, ALTO - 6, 'fase 4', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(1);
     this.actualizarFuente();
     this.pintarMascotas();
   }
@@ -52,6 +55,7 @@ export class MenuScene extends Phaser.Scene {
   alternar(id) {
     const elegidas = new Set(this.registry.get('mascotas'));
     if (elegidas.has(id)) elegidas.delete(id); else elegidas.add(id);
+    sonar(elegidas.has(id) ? 'turno' : 'nope');
     // Se conserva el orden perro → gato → conejo
     this.registry.set('mascotas', Object.keys(MASCOTAS).filter((k) => elegidas.has(k)));
     this.pintarMascotas();

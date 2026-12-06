@@ -26,7 +26,9 @@ juego/
 │  ├─ logic/               reglas en JS puro (sin Phaser): dado, plano de la casa…
 │  ├─ data/                escenario.js (leer/validar Excel), almacen.js (escenario activo),
 │  │                       escenario_default.json (generado desde datos_escenario.xlsx)
-│  ├─ ui/                  panel.js (ventanas HTML), boton.js (botón pixel), intercambio.js (diálogos)
+│  ├─ ui/                  panel.js (ventanas HTML), boton.js (botón pixel y de sonido), intercambio.js (diálogos)
+│  ├─ fx/efectos.js        partículas, textos flotantes, destellos, cartas que vuelan
+│  ├─ audio/sonidos.js     sonidos chiptune sintetizados (Web Audio, sin archivos)
 │  └─ art/pixelSprites.js  arte provisional dibujado con código
 ├─ public/assets/          aquí irán los PNG/sonidos definitivos
 ├─ scripts/excel-a-json.mjs  script de `npm run datos`
@@ -38,7 +40,8 @@ juego/
 - ✅ Fase 1: motor de reglas (turnos, movimiento, limpieza, recompensas, intercambio) con tests.
 - ✅ Fase 2: carga del Excel con validación.
 - ✅ Fase 3: juego completo con arte provisional.
-- ⏳ Fase 4: animaciones y efectos (dado que rueda, partículas, sonidos).
+- ✅ Fase 4: animaciones, partículas y sonidos.
+- ⏳ Fase 5: arte final pixel art.
 
 ## Cómo se juega en pantalla
 1. **Menú:** toca una mascota para que juegue o no, y pulsa **JUGAR**.
@@ -47,7 +50,8 @@ juego/
 4. **Cartas:** los consumibles de la mochila se pulsan para usarlos (en amarillo los que se pueden usar ahora; en gris, al pulsarlos dice por qué no).
 5. **Intercambiar:** botón **INTERCAMBIAR**, una vez por turno.
 6. **Habitación limpia:** las otras mascotas que estaban ahí aparecen en el panel con **MOVER** para usar su movimiento extra.
-7. **TERMINAR TURNO** pasa a la siguiente mascota. Abajo, las tarjetas de mascotas muestran su mochila y equipo (clic = detalle). **HISTORIAL** muestra todo lo que pasó.
+7. **Sonido:** el botón **SON: SÍ / SON: NO** (arriba a la derecha) lo activa o silencia; se recuerda en el navegador.
+8. **TERMINAR TURNO** pasa a la siguiente mascota. Abajo, las tarjetas de mascotas muestran su mochila y equipo (clic = detalle). **HISTORIAL** muestra todo lo que pasó.
 
 ## Cambiar el escenario
 Hay dos caminos:

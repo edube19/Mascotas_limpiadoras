@@ -1,3 +1,4 @@
+import { sonar } from '../audio/sonidos.js';
 // Panel HTML encima del canvas, para mensajes largos (errores del Excel, etc.).
 // Los textos se insertan con textContent: nada del Excel se interpreta como HTML.
 
@@ -54,7 +55,7 @@ export function mostrarPanel({ titulo, texto = '', errores = [], avisos = [], it
     const btn = document.createElement('button');
     btn.textContent = b.texto;
     if (b.principal) btn.className = 'principal';
-    btn.onclick = () => { cerrarPanel(); b.accion?.(); };
+    btn.onclick = () => { sonar('click'); cerrarPanel(); b.accion?.(); };
     fila.append(btn);
   }
   caja.append(fila);

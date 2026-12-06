@@ -1,4 +1,5 @@
 import { FUENTE, COLORES } from '../config.js';
+import { sonar, sonidoActivo, alternarSonido } from '../audio/sonidos.js';
 
 const ESTILOS = {
   principal: ['#ffcc4d', '#ffe08a', '#1d1724'],
@@ -23,8 +24,18 @@ export function crearBoton(scene, x, y, texto, { tam = 8, ancho, estilo = 'norma
   };
   b.on('pointerover', () => pintar(true));
   b.on('pointerout', () => pintar(false));
-  b.on('pointerdown', () => (activo ? accion?.() : alPulsarInactivo?.()));
+  b.on('pointerdown', () => {
+    sonar(activo ? 'click' : 'nope');
+    if (activo) accion?.(); else alPulsarInactivo?.();
+  });
   b.setActivo = (v) => { activo = v; pintar(); return b; };
   pintar();
+  return b;
+}
+
+/** Botón para activar o silenciar el sonido (se recuerda en el navegador). */
+export function crearBotonSonido(scene, x, y, opciones = {}) {
+  const texto = () => (sonidoActivo() ? 'SON: SÍ' : 'SON: NO');
+  const b = crearBoton(scene, x, y, texto(), { tam: 6, ...opciones, accion: () => { alternarSonido(); b.setText(texto()); } });
   return b;
 }

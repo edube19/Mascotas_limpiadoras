@@ -238,7 +238,7 @@ export class Partida {
       dados.push({ tipo: `d${e.valor || 4}`, valor: tirarDado(e.valor || 4, this.rng), de: e.nombre });
       if (e.usos !== null) {
         e.usos--;
-        if (e.usos <= 0) this.emitir('gastado', `${e.nombre} de ${m.nombre} se gastó.`);
+        if (e.usos <= 0) this.emitir('gastado', `${e.nombre} de ${m.nombre} se gastó.`, { mascota: m.id });
       }
     }
     m.equipo = m.equipo.filter((e) => e.usos === null || e.usos > 0);
@@ -251,7 +251,7 @@ export class Partida {
 
   aceptarX() {
     this.exigir(this.fase !== 'x' ? 'No salió X.' : null);
-    this.emitir('pierde_turno', `${this.mascotaActiva.nombre} pierde el turno.`);
+    this.emitir('pierde_turno', `${this.mascotaActiva.nombre} pierde el turno.`, { mascota: this.mascotaActiva.id });
     this.avanzarTurno();
   }
 
