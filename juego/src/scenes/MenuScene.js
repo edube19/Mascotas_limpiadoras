@@ -3,57 +3,77 @@ import { ANCHO, ALTO, FUENTE, COLORES, MASCOTAS } from '../config.js';
 import { escenarioActual, usarEscenario, restaurarPorDefecto } from '../data/almacen.js';
 import { leerExcel } from '../data/escenario.js';
 import { mostrarPanel, elegirArchivo } from '../ui/panel.js';
+import { crearBoton } from '../ui/boton.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
   create() {
     const cx = ANCHO / 2;
-    this.add.text(cx, 48, 'MASCOTAS', { fontFamily: FUENTE, fontSize: '28px', color: COLORES.acento }).setOrigin(0.5);
-    this.add.text(cx, 84, 'LIMPIADORAS', { fontFamily: FUENTE, fontSize: '28px', color: COLORES.texto }).setOrigin(0.5);
-    this.add.text(cx, 116, '¡Limpien antes de que vuelvan los dueños!', {
+    if (!this.registry.has('mascotas')) this.registry.set('mascotas', Object.keys(MASCOTAS));
+
+    this.add.text(cx, 44, 'MASCOTAS', { fontFamily: FUENTE, fontSize: '28px', color: COLORES.acento }).setOrigin(0.5);
+    this.add.text(cx, 80, 'LIMPIADORAS', { fontFamily: FUENTE, fontSize: '28px', color: COLORES.texto }).setOrigin(0.5);
+    this.add.text(cx, 110, '¡Limpien antes de que vuelvan los dueños!', {
       fontFamily: FUENTE, fontSize: '8px', color: COLORES.textoSuave,
     }).setOrigin(0.5);
+    this.add.text(cx, 130, 'Toca una mascota para que juegue o no', {
+      fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave,
+    }).setOrigin(0.5);
 
-    // Las tres mascotas saltando
-    Object.values(MASCOTAS).forEach((m, i) => {
+    // Mascotas: se pueden activar / desactivar
+    this.tarjetas = Object.entries(MASCOTAS).map(([id, m], i) => {
       const x = cx + (i - 1) * 110;
-      const spr = this.add.image(x, 174, m.textura).setScale(4);
-      this.tweens.add({ targets: spr, y: 166, duration: 380, yoyo: true, repeat: -1, delay: i * 140, ease: 'Sine.inOut' });
-      this.add.text(x, 214, m.nombre.toUpperCase(), { fontFamily: FUENTE, fontSize: '10px', color: COLORES.texto }).setOrigin(0.5);
-      this.add.text(x, 228, m.habilidad, {
+      const spr = this.add.image(x, 172, m.textura).setScale(4).setInteractive({ useHandCursor: true });
+      const tween = this.tweens.add({ targets: spr, y: 164, duration: 380, yoyo: true, repeat: -1, delay: i * 140, ease: 'Sine.inOut' });
+      const nombre = this.add.text(x, 210, m.nombre.toUpperCase(), { fontFamily: FUENTE, fontSize: '10px', color: COLORES.texto }).setOrigin(0.5);
+      const hab = this.add.text(x, 224, m.habilidad, {
         fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave, align: 'center', wordWrap: { width: 90 }, lineSpacing: 3,
       }).setOrigin(0.5, 0);
+      spr.on('pointerdown', () => this.alternar(id));
+      nombre.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.alternar(id));
+      return { id, spr, tween, partes: [spr, nombre, hab] };
     });
 
-    this.boton(cx, 278, '▶ JUGAR', 14, () => this.scene.start('Game'), true);
-    this.boton(cx - 80, 318, 'CARGAR EXCEL', 8, () => this.cargarExcel());
-    this.botonRestaurar = this.boton(cx + 80, 318, 'USAR POR DEFECTO', 8, () => {
-      restaurarPorDefecto();
-      this.actualizarFuente();
+    this.btnJugar = crearBoton(this, cx, 276, '▶ JUGAR', {
+      tam: 14, estilo: 'principal', accion: () => this.scene.start('Game'),
+    });
+    this.botonCargar = crearBoton(this, cx - 80, 316, 'CARGAR EXCEL', { accion: () => this.cargarExcel() });
+    this.botonRestaurar = crearBoton(this, cx + 80, 316, 'USAR POR DEFECTO', {
+      accion: () => { restaurarPorDefecto(); this.actualizarFuente(); },
     });
 
     this.textoFuente = this.add.text(6, ALTO - 6, '', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(0, 1);
-    this.add.text(ANCHO - 6, ALTO - 6, 'fase 2', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(1);
+    this.add.text(ANCHO - 6, ALTO - 6, 'fase 3', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(1);
     this.actualizarFuente();
+    this.pintarMascotas();
   }
 
-  boton(x, y, texto, tamano, accion, principal = false) {
-    const [fondo, fondoHover, color] = principal ? ['#ffcc4d', '#ffe08a', '#1d1724'] : ['#4a3d5c', '#5d4d73', COLORES.texto];
-    const b = this.add.text(x, y, texto, {
-      fontFamily: FUENTE, fontSize: `${tamano}px`, color, backgroundColor: fondo, padding: { x: 10, y: 7 },
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    b.on('pointerover', () => b.setBackgroundColor(fondoHover));
-    b.on('pointerout', () => b.setBackgroundColor(fondo));
-    b.on('pointerdown', accion);
-    return b;
+  alternar(id) {
+    const elegidas = new Set(this.registry.get('mascotas'));
+    if (elegidas.has(id)) elegidas.delete(id); else elegidas.add(id);
+    // Se conserva el orden perro → gato → conejo
+    this.registry.set('mascotas', Object.keys(MASCOTAS).filter((k) => elegidas.has(k)));
+    this.pintarMascotas();
+  }
+
+  pintarMascotas() {
+    const elegidas = this.registry.get('mascotas');
+    for (const t of this.tarjetas) {
+      const juega = elegidas.includes(t.id);
+      t.partes.forEach((p) => p.setAlpha(juega ? 1 : 0.3));
+      t.tween.paused = !juega;
+    }
+    this.btnJugar.setActivo(elegidas.length > 0);
   }
 
   actualizarFuente() {
     const { nombre, datos, propio } = escenarioActual();
     const fs = datos.Objetos.reduce((a, o) => a + o.fs * (o.cantidad || 1), 0);
-    this.textoFuente.setText(`Escenario: ${nombre} · ${datos.Habitaciones.length} habitaciones · ${fs} FS`);
+    const rondas = datos.Config.find((c) => c.clave === 'rondas')?.valor;
+    this.textoFuente.setText(`Escenario: ${nombre} · ${datos.Habitaciones.length} habitaciones · ${fs} FS · ${rondas} rondas`);
     this.botonRestaurar.setVisible(propio);
+    this.botonCargar.setX(propio ? ANCHO / 2 - 80 : ANCHO / 2);
   }
 
   async cargarExcel() {

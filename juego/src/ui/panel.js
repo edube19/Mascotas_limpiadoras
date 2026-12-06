@@ -4,9 +4,11 @@
 const panel = () => document.getElementById('panel');
 
 /**
- * @param {{titulo: string, texto?: string, errores?: string[], avisos?: string[], botones?: {texto: string, accion?: () => void, principal?: boolean}[]}} opciones
+ * @param {{titulo: string, texto?: string, errores?: string[], avisos?: string[], items?: string[], nodo?: HTMLElement,
+ *          botones?: {texto: string, accion?: () => void, principal?: boolean}[]}} opciones
+ *   `items`: lista simple de textos. `nodo`: contenido HTML propio (formularios), creado con DOM.
  */
-export function mostrarPanel({ titulo, texto = '', errores = [], avisos = [], botones = [{ texto: 'OK', principal: true }] }) {
+export function mostrarPanel({ titulo, texto = '', errores = [], avisos = [], items = [], nodo = null, botones = [{ texto: 'OK', principal: true }] }) {
   const el = panel();
   el.replaceChildren();
   const caja = document.createElement('div');
@@ -35,6 +37,16 @@ export function mostrarPanel({ titulo, texto = '', errores = [], avisos = [], bo
   };
   lista(errores, 'errores', `Errores (${errores.length})`);
   lista(avisos, 'avisos', `Avisos (${avisos.length})`);
+  if (items.length) {
+    const ul = document.createElement('ul');
+    for (const item of items) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      ul.append(li);
+    }
+    caja.append(ul);
+  }
+  if (nodo) caja.append(nodo);
 
   const fila = document.createElement('div');
   fila.className = 'botones';

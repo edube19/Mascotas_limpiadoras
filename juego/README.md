@@ -22,11 +22,11 @@ juego/
 ├─ src/
 │  ├─ main.js              configuración de Phaser (pixel art, escalado)
 │  ├─ config.js            resolución, fuente, colores, mascotas
-│  ├─ scenes/              Boot → Menú → Juego
+│  ├─ scenes/              Boot → Menú → Juego → Resultado
 │  ├─ logic/               reglas en JS puro (sin Phaser): dado, plano de la casa…
 │  ├─ data/                escenario.js (leer/validar Excel), almacen.js (escenario activo),
 │  │                       escenario_default.json (generado desde datos_escenario.xlsx)
-│  ├─ ui/panel.js          ventana HTML para mensajes largos (errores del Excel)
+│  ├─ ui/                  panel.js (ventanas HTML), boton.js (botón pixel), intercambio.js (diálogos)
 │  └─ art/pixelSprites.js  arte provisional dibujado con código
 ├─ public/assets/          aquí irán los PNG/sonidos definitivos
 ├─ scripts/excel-a-json.mjs  script de `npm run datos`
@@ -37,7 +37,17 @@ juego/
 - ✅ Fase 0: proyecto base, menú y plano de la casa generado desde los datos.
 - ✅ Fase 1: motor de reglas (turnos, movimiento, limpieza, recompensas, intercambio) con tests.
 - ✅ Fase 2: carga del Excel con validación.
-- ⏳ Fase 3: escenas jugables con arte provisional.
+- ✅ Fase 3: juego completo con arte provisional.
+- ⏳ Fase 4: animaciones y efectos (dado que rueda, partículas, sonidos).
+
+## Cómo se juega en pantalla
+1. **Menú:** toca una mascota para que juegue o no, y pulsa **JUGAR**.
+2. **Moverse:** las habitaciones a las que puedes ir parpadean con **IR AQUÍ**. Haz clic en una.
+3. **Limpiar:** pulsa **LANZAR DADO** (solo si tu habitación tiene suciedad). Los objetos que puedes limpiar se resaltan: haz clic en uno. El conejo elige cuántos puntos usar en el primero.
+4. **Cartas:** los consumibles de la mochila se pulsan para usarlos (en amarillo los que se pueden usar ahora; en gris, al pulsarlos dice por qué no).
+5. **Intercambiar:** botón **INTERCAMBIAR**, una vez por turno.
+6. **Habitación limpia:** las otras mascotas que estaban ahí aparecen en el panel con **MOVER** para usar su movimiento extra.
+7. **TERMINAR TURNO** pasa a la siguiente mascota. Abajo, las tarjetas de mascotas muestran su mochila y equipo (clic = detalle). **HISTORIAL** muestra todo lo que pasó.
 
 ## Cambiar el escenario
 Hay dos caminos:

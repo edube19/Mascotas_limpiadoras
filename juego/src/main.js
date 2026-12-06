@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
 import { GameScene } from './scenes/GameScene.js';
+import { ResultScene } from './scenes/ResultScene.js';
 import { ANCHO, ALTO, FUENTE } from './config.js';
 
 async function iniciar() {
@@ -17,7 +18,7 @@ async function iniciar() {
     pixelArt: true,
     roundPixels: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [BootScene, MenuScene, GameScene],
+    scene: [BootScene, MenuScene, GameScene, ResultScene],
   });
   // Acceso para depurar desde la consola del navegador.
   window.__juego = juego;
