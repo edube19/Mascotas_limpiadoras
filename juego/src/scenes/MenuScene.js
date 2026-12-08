@@ -5,6 +5,7 @@ import { leerExcel } from '../data/escenario.js';
 import { mostrarPanel, elegirArchivo } from '../ui/panel.js';
 import { crearBoton, crearBotonSonido } from '../ui/boton.js';
 import { sonar } from '../audio/sonidos.js';
+import { marco } from '../art/index.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
@@ -12,10 +13,21 @@ export class MenuScene extends Phaser.Scene {
   create() {
     const cx = ANCHO / 2;
     this.cameras.main.fadeIn(250, 29, 23, 36);
+
+    // Fondo: piso de madera oscurecido y una alfombra bajo las mascotas
+    this.add.tileSprite(0, 0, ANCHO, ALTO, 'piso_madera_limpio').setOrigin(0).setTint(0x4a3a50);
+    this.add.tileSprite(0, 0, ANCHO, 18, 'pared_madera').setOrigin(0).setTint(0x8a8a9a);
+    marco(this.add.graphics(), cx - 170, 140, 340, 118, { relleno: 0x3d2a3a, borde: 0x15101b, luz: 0x5d3d55, sombra: 0x2a1c28 });
+    const g = this.add.graphics();
+    g.lineStyle(1, 0xc8a050, 0.6).strokeRect(cx - 164, 146, 328, 106);
     if (!this.registry.has('mascotas')) this.registry.set('mascotas', Object.keys(MASCOTAS));
 
-    this.add.text(cx, 44, 'MASCOTAS', { fontFamily: FUENTE, fontSize: '28px', color: COLORES.acento }).setOrigin(0.5);
-    this.add.text(cx, 80, 'LIMPIADORAS', { fontFamily: FUENTE, fontSize: '28px', color: COLORES.texto }).setOrigin(0.5);
+    const titulo = (y, texto, color) => {
+      this.add.text(cx + 3, y + 3, texto, { fontFamily: FUENTE, fontSize: '28px', color: '#15101b' }).setOrigin(0.5);
+      return this.add.text(cx, y, texto, { fontFamily: FUENTE, fontSize: '28px', color, stroke: '#2b1d14', strokeThickness: 4 }).setOrigin(0.5);
+    };
+    titulo(44, 'MASCOTAS', COLORES.acento);
+    titulo(80, 'LIMPIADORAS', COLORES.texto);
     this.add.text(cx, 110, '¡Limpien antes de que vuelvan los dueños!', {
       fontFamily: FUENTE, fontSize: '8px', color: COLORES.textoSuave,
     }).setOrigin(0.5);
@@ -26,10 +38,10 @@ export class MenuScene extends Phaser.Scene {
     // Mascotas: se pueden activar / desactivar
     this.tarjetas = Object.entries(MASCOTAS).map(([id, m], i) => {
       const x = cx + (i - 1) * 110;
-      const spr = this.add.image(x, 172, m.textura).setScale(4).setInteractive({ useHandCursor: true });
-      const tween = this.tweens.add({ targets: spr, y: 164, duration: 380, yoyo: true, repeat: -1, delay: i * 140, ease: 'Sine.inOut' });
-      const nombre = this.add.text(x, 210, m.nombre.toUpperCase(), { fontFamily: FUENTE, fontSize: '10px', color: COLORES.texto }).setOrigin(0.5);
-      const hab = this.add.text(x, 224, m.habilidad, {
+      const spr = this.add.sprite(x, 186, m.textura).setScale(4).play(`${id}_quieto`).setInteractive({ useHandCursor: true });
+      const tween = this.tweens.add({ targets: spr, y: 180, duration: 380, yoyo: true, repeat: -1, delay: i * 140, ease: 'Sine.inOut' });
+      const nombre = this.add.text(x, 226, m.nombre.toUpperCase(), { fontFamily: FUENTE, fontSize: '10px', color: COLORES.texto }).setOrigin(0.5);
+      const hab = this.add.text(x, 238, m.habilidad, {
         fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave, align: 'center', wordWrap: { width: 90 }, lineSpacing: 3,
       }).setOrigin(0.5, 0);
       spr.on('pointerdown', () => this.alternar(id));
@@ -47,7 +59,7 @@ export class MenuScene extends Phaser.Scene {
 
     this.textoFuente = this.add.text(6, ALTO - 6, '', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(0, 1);
     crearBotonSonido(this, ANCHO - 6, 6, { origen: [1, 0] });
-    this.add.text(ANCHO - 6, ALTO - 6, 'fase 4', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(1);
+    this.add.text(ANCHO - 6, ALTO - 6, 'fase 5', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(1);
     this.actualizarFuente();
     this.pintarMascotas();
   }
@@ -67,6 +79,7 @@ export class MenuScene extends Phaser.Scene {
       const juega = elegidas.includes(t.id);
       t.partes.forEach((p) => p.setAlpha(juega ? 1 : 0.3));
       t.tween.paused = !juega;
+      if (juega) t.spr.play(`${t.id}_quieto`, true); else t.spr.stop();
     }
     this.btnJugar.setActivo(elegidas.length > 0);
   }

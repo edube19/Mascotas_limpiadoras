@@ -29,7 +29,8 @@ juego/
 │  ├─ ui/                  panel.js (ventanas HTML), boton.js (botón pixel y de sonido), intercambio.js (diálogos)
 │  ├─ fx/efectos.js        partículas, textos flotantes, destellos, cartas que vuelan
 │  ├─ audio/sonidos.js     sonidos chiptune sintetizados (Web Audio, sin archivos)
-│  └─ art/pixelSprites.js  arte provisional dibujado con código
+│  └─ art/                 pixel art dibujado con código: mascotas.js (animadas), casa.js (pisos, paredes,
+│                          íconos de muebles, manchas), interfaz.js (dados, íconos de cartas, marcos)
 ├─ public/assets/          aquí irán los PNG/sonidos definitivos
 ├─ scripts/excel-a-json.mjs  script de `npm run datos`
 └─ tests/                  tests de Vitest
@@ -41,7 +42,8 @@ juego/
 - ✅ Fase 2: carga del Excel con validación.
 - ✅ Fase 3: juego completo con arte provisional.
 - ✅ Fase 4: animaciones, partículas y sonidos.
-- ⏳ Fase 5: arte final pixel art.
+- ✅ Fase 5: arte final pixel art (dibujado con código).
+- ⏳ Fase 6: editor de escenario y exportar Excel.
 
 ## Cómo se juega en pantalla
 1. **Menú:** toca una mascota para que juegue o no, y pulsa **JUGAR**.
@@ -57,6 +59,14 @@ juego/
 Hay dos caminos:
 1. **Para todos (el escenario que trae el juego):** edita `datos_escenario.xlsx` y ejecuta `npm run datos`. Si hay errores, los muestra con hoja y fila y no cambia nada.
 2. **Solo para probar en tu navegador:** en el menú, **CARGAR EXCEL**. Si el archivo tiene errores aparece la lista; si está bien, se usa en las próximas partidas y se recuerda. **USAR POR DEFECTO** vuelve al escenario original.
+
+## Arte y nombres del Excel
+Todo el arte se dibuja con código (no hay archivos de imagen). El juego elige el dibujo según el **nombre** que pongas en el Excel:
+- **Piso y papel tapiz** de la habitación: si el id o el nombre contiene *baño*, *cocina*, *dormitorio / cuarto*, *comedor* o *recibidor / entrada / pasillo* usa ese estilo; si no, piso de madera.
+- **Ícono del objeto**: se reconoce por palabras como *sofá, alfombra, mesa, mesa de centro, florero / planta, silla, vaso / taza, piso, lavamanos, espejo / cuadro, tina / ducha, toalla, cama, lámpara, ropero / armario, vajilla / plato, ventana*. Si no coincide, se dibuja una caja.
+- **Ícono de la carta**: sale de su efecto (`evitar_x`, `bonus`, `relanzar`…), así que una carta nueva con un efecto conocido ya tiene dibujo.
+
+Para agregar un mueble nuevo con su propio ícono: dibújalo en `ICONOS_OBJETOS` y añade la palabra en `PALABRAS_OBJETO` (ambos en `src/art/casa.js`).
 
 ## Motor de reglas (`src/logic/motor.js`)
 La clase `Partida` guarda todo el estado y valida cada acción. Las escenas solo llaman a sus métodos:

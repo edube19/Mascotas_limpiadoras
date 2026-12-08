@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ANCHO, FUENTE, COLORES, MASCOTAS } from '../config.js';
+import { ANCHO, ALTO, FUENTE, COLORES, MASCOTAS } from '../config.js';
 import { crearBoton, crearBotonSonido } from '../ui/boton.js';
 import { sonar } from '../audio/sonidos.js';
 
@@ -11,6 +11,9 @@ export class ResultScene extends Phaser.Scene {
     const gano = resultado === 'victoria';
     const porcentaje = Math.round((100 * (inicial - restante)) / inicial);
     this.cameras.main.fadeIn(300, 29, 23, 36);
+    // Fondo: piso de la casa (brillante si ganaron, apagado si no)
+    this.add.tileSprite(0, 0, ANCHO, ALTO, gano ? 'piso_madera_limpio' : 'piso_madera').setOrigin(0).setTint(gano ? 0x6a5a70 : 0x3a3040);
+    this.add.tileSprite(0, 0, ANCHO, 18, 'pared_madera').setOrigin(0).setTint(0x8a8a9a);
     sonar(gano ? 'victoria' : 'derrota');
 
     if (gano) {
@@ -34,7 +37,7 @@ export class ResultScene extends Phaser.Scene {
     // Mascotas: saltan si ganaron, se esconden si perdieron
     mascotas.forEach((id, i) => {
       const x = cx + (i - (mascotas.length - 1) / 2) * 90;
-      const spr = this.add.image(x, 170, MASCOTAS[id].textura).setScale(4);
+      const spr = this.add.sprite(x, 170, MASCOTAS[id].textura).setScale(4).play(gano ? `${id}_caminar` : `${id}_quieto`);
       if (gano) this.tweens.add({ targets: spr, y: 150, duration: 260, yoyo: true, repeat: -1, delay: i * 120, ease: 'Quad.out' });
       else this.tweens.add({ targets: spr, angle: { from: -6, to: 6 }, duration: 140, yoyo: true, repeat: -1, delay: i * 60 });
     });

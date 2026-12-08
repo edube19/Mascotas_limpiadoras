@@ -6,17 +6,17 @@ import { listarConexiones } from '../logic/casa.js';
 import { crearBoton, crearBotonSonido } from '../ui/boton.js';
 import { sonar } from '../audio/sonidos.js';
 import { chispas, textoFlotante, destello, cartaVoladora, PROF } from '../fx/efectos.js';
+import { claveIcono, claveMancha, clavePiso, clavePared, marco } from '../art/index.js';
 import { mostrarPanel } from '../ui/panel.js';
 import { abrirIntercambio, mostrarDetalleMascota } from '../ui/intercambio.js';
 
-// Pantalla de juego (arte provisional; animaciones y sonidos desde la fase 4).
+// Pantalla de juego: plano de la casa, panel de turno y tarjetas de mascotas.
 // Toda la lógica vive en Partida; esta escena solo dibuja el estado y traduce clics en acciones.
 
 const MAPA = { x: 8, y: 30, ancho: 420, alto: 272, sep: 10 };
 const PANEL = { x: 436, y: 30, ancho: 196 };
 const ABAJO = { y: 308 };
 const T = (tam, color = COLORES.texto, extra = {}) => ({ fontFamily: FUENTE, fontSize: `${tam}px`, color, ...extra });
-const COLOR_DADO = { d6: [0xfff6e6, '#1d1724'], d4: [0xf0a050, '#1d1724'], X: [0xc2483d, '#fff6e6'] };
 const CARAS_D6 = [1, 2, 3, 4, 5, 'X'];
 const COLORES_CONFETI = [0xffcc4d, 0x8fe39a, 0x7fc8f0, 0xf08aa0, 0xffffff];
 
@@ -43,7 +43,7 @@ export class GameScene extends Phaser.Scene {
     this.sprites = {};
     for (const m of this.p.mascotas) {
       const pos = this.posicionMascota(m);
-      this.sprites[m.id] = this.add.image(pos.x, pos.y, MASCOTAS[m.id].textura).setScale(1.5);
+      this.sprites[m.id] = this.add.sprite(pos.x, pos.y, MASCOTAS[m.id].textura).setScale(2).play(`${m.id}_quieto`);
     }
     this.flecha = this.add.text(0, 0, '▼', T(8, COLORES.acento)).setOrigin(0.5, 1);
     this.capaPanel = this.add.container(0, 0);
@@ -64,7 +64,7 @@ export class GameScene extends Phaser.Scene {
   update(time) {
     const objetivo = this.sprites[this.seleccion ?? this.p.mascotaActiva.id];
     this.flecha.setVisible(this.p.fase !== 'fin');
-    this.flecha.setPosition(objetivo.x, objetivo.y - 13 + Math.sin(time / 150) * 2);
+    this.flecha.setPosition(objetivo.x, objetivo.y - 18 + Math.sin(time / 150) * 2);
   }
 
   // ───────────────────────── plano ─────────────────────────
@@ -85,7 +85,7 @@ export class GameScene extends Phaser.Scene {
     const juntas = this.p.mascotas.filter((x) => x.ubicacion === m.ubicacion);
     const i = juntas.indexOf(m);
     const r = this.rects[m.ubicacion];
-    return { x: Math.round(r.centerX + (i - (juntas.length - 1) / 2) * 28), y: r.bottom - 16 };
+    return { x: Math.round(r.centerX + (i - (juntas.length - 1) / 2) * 32), y: r.bottom - 18 };
   }
 
   // ───────────────────────── acciones ─────────────────────────
@@ -229,41 +229,42 @@ export class GameScene extends Phaser.Scene {
     const destinos = this.destinosResaltados();
     const activa = p.mascotaActiva;
 
-    // Puertas
-    const g = this.add.graphics();
-    c.add(g);
+    // Puertas: umbral de madera entre habitaciones conectadas (debajo de los muros)
     for (const [a, b] of listarConexiones(p.grafo)) {
       const ra = this.rects[a];
       const rb = this.rects[b];
-      g.fillStyle(COLORES.puerta);
       if (ra.y === rb.y) {
         const [izq, der] = ra.x < rb.x ? [ra, rb] : [rb, ra];
-        g.fillRect(izq.right - 3, ra.centerY - 10, der.x - izq.right + 6, 20);
+        c.add(this.add.tileSprite(izq.right - 4, ra.centerY - 8, der.x - izq.right + 8, 24, 'umbral').setOrigin(0));
       } else {
         const [arr, abj] = ra.y < rb.y ? [ra, rb] : [rb, ra];
-        g.fillRect(ra.centerX - 12, arr.bottom - 3, 24, abj.y - arr.bottom + 6);
+        c.add(this.add.tileSprite(ra.centerX - 12, arr.bottom - 4, 24, abj.y - arr.bottom + 8, 'umbral').setOrigin(0));
       }
     }
 
+    const PARED = 16; // alto del papel tapiz arriba de cada habitación
     for (const hab of p.habitaciones) {
       const r = this.rects[hab.id];
       const limpia = hab.limpiada;
-      // Piso a cuadros
-      const t = 10;
-      for (let y = r.y; y < r.bottom; y += t) {
-        for (let x = r.x; x < r.right; x += t) {
-          const par = ((x - r.x) / t + (y - r.y) / t) % 2 === 0;
-          g.fillStyle(limpia ? (par ? COLORES.pisoLimpio1 : COLORES.pisoLimpio2) : (par ? COLORES.piso1 : COLORES.piso2));
-          g.fillRect(x, y, Math.min(t, r.right - x), Math.min(t, r.bottom - y));
-        }
-      }
+      c.add(this.add.tileSprite(r.x, r.y, r.width, r.height, clavePiso(hab, limpia)).setOrigin(0));
+      c.add(this.add.tileSprite(r.x, r.y, r.width, PARED, clavePared(hab)).setOrigin(0));
+      // Muro exterior; se deja el hueco de las puertas
+      const g = this.add.graphics();
+      c.add(g);
       const esActual = hab.id === activa.ubicacion;
-      g.lineStyle(4, esActual ? 0x8a6fb0 : COLORES.pared).strokeRectShape(r);
+      g.lineStyle(4, esActual ? 0xb89ae0 : 0x2b1d14).strokeRect(r.x + 1, r.y + 1, r.width - 2, r.height - 2);
+      g.fillStyle(0x8a5a32);
+      for (const vecino of p.vecinos(hab.id)) {
+        const rv = this.rects[vecino];
+        if (rv.y === r.y) g.fillRect(rv.x > r.x ? r.right - 4 : r.x, r.centerY - 8, 4, 24);
+        else g.fillRect(r.centerX - 12, rv.y > r.y ? r.bottom - 4 : r.y, 24, 4);
+      }
 
-      // Nombre + suciedad
+      // Nombre + suciedad (sobre el papel tapiz)
       const suc = p.suciedadHabitacion(hab);
-      c.add(this.add.text(r.x + 6, r.y + 6, hab.nombre.toUpperCase(), T(7, '#2b1d14')));
-      if (hab.objetos.length) c.add(this.add.text(r.right - 6, r.y + 6, limpia ? '✓' : `${suc}`, T(7, limpia ? '#2f7a3a' : '#7a4b28')).setOrigin(1, 0));
+      const sombra = { stroke: '#1d1724', strokeThickness: 3 };
+      c.add(this.add.text(r.x + 7, r.y + 5, hab.nombre.toUpperCase(), T(7, COLORES.texto, sombra)));
+      if (hab.objetos.length) c.add(this.add.text(r.right - 7, r.y + 5, limpia ? '✓' : `${suc}`, T(7, limpia ? '#8fe39a' : COLORES.acento, sombra)).setOrigin(1, 0));
 
       // Objetos
       let y = r.y + 20;
@@ -272,22 +273,25 @@ export class GameScene extends Phaser.Scene {
         const pen = p.penalizacionPara(activa, o);
         const clicable = p.fase === 'asignar' && !p.motivoNoAsignar(o.uid);
         if (clicable) {
-          const fondo = this.add.rectangle(r.x + 3, y - 1, r.width - 6, 11, 0xffcc4d, 0.55).setOrigin(0);
+          // Fila resaltada: banda oscura con borde amarillo que parpadea (se ve sobre cualquier piso)
+          c.add(this.add.rectangle(r.x + 4, y - 2, r.width - 8, 12, 0x1d1724, 0.55).setOrigin(0));
+          const fondo = this.add.rectangle(r.x + 4, y - 2, r.width - 8, 12, 0xffcc4d, 0.25).setOrigin(0).setStrokeStyle(1, 0xffcc4d);
           c.add(fondo);
-          this.tweens.add({ targets: fondo, alpha: 0.25, duration: 500, yoyo: true, repeat: -1 });
+          this.tweens.add({ targets: fondo, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
           const zona = this.add.zone(r.x + 3, y - 1, r.width - 6, 11).setOrigin(0).setInteractive({ useHandCursor: true });
           zona.on('pointerdown', () => this.clicObjeto(o));
           c.add(zona);
         }
         let etiqueta = o.nombre;
         if (o.penalizacion) etiqueta += pen === o.penalizacion ? ` -${pen}` : ` -${o.penalizacion}(${pen})`;
-        const color = o.fs === 0 ? '#8a7a6a' : o.penalizacion ? '#a02a2a' : '#3a2a1e';
-        c.add(this.add.text(r.x + 6, y, etiqueta, T(6, color)));
-        for (let i = 0; i < o.fs; i++) c.add(this.add.image(r.right - 9 - i * 7, y + 3, 'mancha'));
+        const color = o.fs === 0 ? '#5a4a3a' : o.penalizacion ? '#ffb0a0' : COLORES.texto;
+        c.add(this.add.image(r.x + 11, y + 3, claveIcono(o.nombre)).setAlpha(o.fs === 0 ? 0.5 : 1));
+        c.add(this.add.text(r.x + 18, y, etiqueta, T(6, color, { stroke: '#1d1724', strokeThickness: o.fs === 0 ? 0 : 2 })));
+        for (let i = 0; i < o.fs; i++) c.add(this.add.image(r.right - 9 - i * 7, y + 3, claveMancha(o.uid, i)));
         if (o.fs === 0) c.add(this.add.text(r.right - 6, y, '✓', T(6, '#2f7a3a')).setOrigin(1, 0));
         y += 12;
       }
-      if (!hab.objetos.length) c.add(this.add.text(r.x + 6, r.y + 20, 'Sin objetos (inicio)', T(5, '#5a4030')));
+      if (!hab.objetos.length) c.add(this.add.text(r.x + 7, r.y + 21, 'Sin objetos (inicio)', T(5, COLORES.texto, { stroke: '#1d1724', strokeThickness: 2 })));
 
       // Habitación a la que se puede ir
       if (destinos.includes(hab.id)) {
@@ -297,7 +301,7 @@ export class GameScene extends Phaser.Scene {
         const zona = this.add.zone(r.x, r.y, r.width, r.height).setOrigin(0).setInteractive({ useHandCursor: true });
         zona.on('pointerdown', () => this.clicHabitacion(hab.id));
         c.add(zona);
-        c.add(this.add.text(r.centerX, r.bottom - 36, 'IR AQUÍ', T(6, '#1d1724', { backgroundColor: '#ffcc4d', padding: { x: 3, y: 2 } })).setOrigin(0.5));
+        c.add(this.add.text(r.centerX, r.bottom - 44, 'IR AQUÍ', T(6, '#1d1724', { backgroundColor: '#ffcc4d', padding: { x: 3, y: 2 } })).setOrigin(0.5));
       }
     }
   }
@@ -315,7 +319,7 @@ export class GameScene extends Phaser.Scene {
     const w = PANEL.ancho;
     const add = (o) => { c.add(o); return o; };
 
-    add(this.add.rectangle(x - 4, PANEL.y, w + 8, 272, 0x2a2136).setOrigin(0).setStrokeStyle(2, 0x4a3d5c));
+    add(marco(this.add.graphics(), x - 4, PANEL.y, w + 8, 272));
     let y = PANEL.y + 8;
 
     if (p.fase === 'fin') {
@@ -324,9 +328,9 @@ export class GameScene extends Phaser.Scene {
     }
 
     // Encabezado
-    add(this.add.image(x + 12, y + 10, MASCOTAS[m.id].textura).setScale(1.5));
-    add(this.add.text(x + 28, y, `TURNO: ${m.nombre.toUpperCase()}`, T(8, COLORES.acento)));
-    add(this.add.text(x + 28, y + 12, `en ${p.habitacion(m.ubicacion).nombre}`, T(6, COLORES.textoSuave)));
+    add(this.add.image(x + 10, y + 9, MASCOTAS[m.id].textura));
+    add(this.add.text(x + 24, y, `TURNO: ${m.nombre.toUpperCase()}`, T(8, COLORES.acento)));
+    add(this.add.text(x + 24, y + 12, `en ${p.habitacion(m.ubicacion).nombre}`, T(6, COLORES.textoSuave)));
     add(this.add.text(x + w, y, `MOV ${p.movimientosRestantes}`, T(7, p.movimientosRestantes ? '#8fe39a' : COLORES.textoSuave)).setOrigin(1, 0));
     y += 30;
 
@@ -334,7 +338,7 @@ export class GameScene extends Phaser.Scene {
     if (p.tirada && p.fase !== 'accion') {
       const dados = p.tirada.dados.map((d, i) => {
         const dx = x + i * 26 + 11;
-        const caja = add(this.add.rectangle(dx, y + 11, 22, 22, 0).setStrokeStyle(2, 0x15101b));
+        const caja = add(this.add.image(dx, y + 11, 'dado_otro'));
         const texto = add(this.add.text(dx, y + 11, '', T(10)).setOrigin(0.5));
         add(this.add.text(dx, y + 26, d.tipo, T(5, COLORES.textoSuave)).setOrigin(0.5, 0));
         return { d, caja, texto };
@@ -430,10 +434,10 @@ export class GameScene extends Phaser.Scene {
     p.mascotas.forEach((m, i) => {
       const x = MAPA.x + i * (ancho + 6);
       const activa = m === p.mascotaActiva;
-      const fondo = add(this.add.rectangle(x, ABAJO.y, ancho, 46, activa ? 0x3d3150 : 0x2a2136).setOrigin(0)
-        .setStrokeStyle(2, activa ? 0xffcc4d : 0x4a3d5c).setInteractive({ useHandCursor: true }));
+      add(marco(this.add.graphics(), x, ABAJO.y, ancho, 46, activa ? { relleno: 0x3d3150, borde: 0xffcc4d, luz: 0x5d4d73 } : {}));
+      const fondo = add(this.add.zone(x, ABAJO.y, ancho, 46).setOrigin(0).setInteractive({ useHandCursor: true }));
       fondo.on('pointerdown', () => mostrarDetalleMascota(p, m, MASCOTAS[m.id].habilidad));
-      add(this.add.image(x + 14, ABAJO.y + 16, MASCOTAS[m.id].textura).setScale(1.25));
+      add(this.add.image(x + 14, ABAJO.y + 15, MASCOTAS[m.id].textura));
       add(this.add.text(x + 28, ABAJO.y + 5, m.nombre.toUpperCase(), T(6, activa ? COLORES.acento : COLORES.texto)));
       add(this.add.text(x + 28, ABAJO.y + 15, p.habitacion(m.ubicacion).nombre, T(5, COLORES.textoSuave)));
       add(this.add.text(x + 6, ABAJO.y + 32, `Mochila ${m.mochila.length} · Equipo ${m.equipo.length}`, T(5, COLORES.textoSuave)));
@@ -455,9 +459,14 @@ export class GameScene extends Phaser.Scene {
   /** Pinta una cara del dado (número o X) con su color. */
   pintarCara({ d, caja, texto }, valor) {
     if (!caja.scene || !texto.scene) return;
-    const [fondo, color] = valor === 'X' ? COLOR_DADO.X : COLOR_DADO[d.tipo] ?? [0x8fe39a, '#1d1724'];
-    caja.setFillStyle(fondo);
-    texto.setText(String(valor)).setColor(color);
+    // El d6 tiene caras dibujadas (puntos o X); los demás dados muestran el número
+    if (d.tipo === 'd6') {
+      caja.setTexture(`d6_${valor}`);
+      texto.setText('');
+    } else {
+      caja.setTexture('dado_otro');
+      texto.setText(String(valor)).setColor('#1d1724');
+    }
   }
 
   /** El dado gira y cambia de cara unas veces antes de mostrar el resultado. */
@@ -508,6 +517,7 @@ export class GameScene extends Phaser.Scene {
       const duracion = Phaser.Math.Clamp(dist * 3.2, 220, 750);
       if (dist > 40) sonar('pasos', saltos, duracion / 1000 / saltos);
       spr.setFlipX(pos.x < desde.x);
+      spr.play(`${m.id}_caminar`);
       spr.paseo = this.tweens.addCounter({
         from: 0, to: 1, duration: duracion,
         onUpdate: (tw) => {
@@ -517,8 +527,8 @@ export class GameScene extends Phaser.Scene {
           spr.angle = Math.sin(v * Math.PI * saltos * 2) * 6;
         },
         onComplete: () => {
-          spr.setPosition(pos.x, pos.y).setAngle(0);
-          if (dist > 40) chispas(this, pos.x, pos.y + 10, { textura: 'polvo', cantidad: 6, colores: [0xd8c8b0, 0xb8a890], velocidad: [15, 35], angulo: [180, 360], gravedad: 40, vida: 380, escala: [1, 0.3] });
+          spr.setPosition(pos.x, pos.y).setAngle(0).play(`${m.id}_quieto`);
+          if (dist > 40) chispas(this, pos.x, pos.y + 15, { textura: 'polvo', cantidad: 6, colores: [0xd8c8b0, 0xb8a890], velocidad: [15, 35], angulo: [180, 360], gravedad: 40, vida: 380, escala: [1, 0.3] });
         },
       });
     }
@@ -587,7 +597,7 @@ export class GameScene extends Phaser.Scene {
           for (let k = 0; k < e.limpia; k++) {
             const i = obj.fs + k;
             const mx = pos.derecha - 9 - i * 7;
-            const mancha = this.add.image(mx, pos.y + 3, 'mancha').setDepth(PROF.particulas);
+            const mancha = this.add.image(mx, pos.y + 3, claveMancha(e.objeto, i)).setDepth(PROF.particulas);
             this.tweens.add({ targets: mancha, y: mancha.y - 10, scale: 2, alpha: 0, angle: 90, duration: 380, delay: k * 70, ease: 'Quad.out', onComplete: () => mancha.destroy() });
             this.time.delayedCall(k * 70, () => chispas(this, mx, pos.y + 3, { cantidad: 6, velocidad: [25, 60], vida: 420 }));
           }

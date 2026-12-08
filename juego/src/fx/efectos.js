@@ -1,5 +1,6 @@
 // Efectos visuales reutilizables ("juice"): partículas, textos flotantes, cartas que vuelan.
 import { FUENTE } from '../config.js';
+import { claveIconoCarta } from '../art/index.js';
 
 export const PROF = { particulas: 90, cartas: 95, avisos: 100 };
 
@@ -52,14 +53,15 @@ const COLOR_CARTA = { consumible: [0xffcc4d, '#1d1724'], limpieza: [0x7fc8f0, '#
 export function cartaVoladora(scene, carta, x, y, destX, destY, { retraso = 0, alAparecer } = {}) {
   const [fondo, color] = COLOR_CARTA[carta.tipo] ?? COLOR_CARTA.consumible;
   const ancho = 74;
-  const caja = scene.add.rectangle(0, 0, ancho, 40, fondo).setStrokeStyle(2, 0x15101b);
-  const tipo = scene.add.text(0, -12, carta.tipo === 'limpieza' ? 'EQUIPO' : 'CONSUMIBLE', {
+  const caja = scene.add.rectangle(0, 0, ancho, 58, fondo).setStrokeStyle(2, 0x15101b);
+  const tipo = scene.add.text(0, -22, carta.tipo === 'limpieza' ? 'EQUIPO' : 'CONSUMIBLE', {
     fontFamily: FUENTE, fontSize: '4px', color,
   }).setOrigin(0.5);
-  const nombre = scene.add.text(0, 4, carta.nombre, {
+  const icono = scene.add.image(0, -5, claveIconoCarta(carta)).setScale(2);
+  const nombre = scene.add.text(0, 17, carta.nombre, {
     fontFamily: FUENTE, fontSize: '5px', color, align: 'center', wordWrap: { width: ancho - 8 }, lineSpacing: 2,
   }).setOrigin(0.5);
-  const c = scene.add.container(x, y, [caja, tipo, nombre]).setDepth(PROF.cartas).setScale(0, 1).setAlpha(0);
+  const c = scene.add.container(x, y, [caja, tipo, icono, nombre]).setDepth(PROF.cartas).setScale(0, 1).setAlpha(0);
 
   scene.tweens.chain({
     targets: c,
