@@ -3,6 +3,7 @@ import { ANCHO, ALTO, FUENTE, COLORES, MASCOTAS } from '../config.js';
 import { escenarioActual, usarEscenario, restaurarPorDefecto } from '../data/almacen.js';
 import { leerExcel } from '../data/escenario.js';
 import { mostrarPanel, elegirArchivo } from '../ui/panel.js';
+import { abrirEditor } from '../ui/editor.js';
 import { crearBoton, crearBotonSonido } from '../ui/boton.js';
 import { sonar } from '../audio/sonidos.js';
 import { marco } from '../art/index.js';
@@ -52,14 +53,17 @@ export class MenuScene extends Phaser.Scene {
     this.btnJugar = crearBoton(this, cx, 276, '▶ JUGAR', {
       tam: 14, estilo: 'principal', accion: () => this.scene.start('Game'),
     });
-    this.botonCargar = crearBoton(this, cx - 80, 316, 'CARGAR EXCEL', { accion: () => this.cargarExcel() });
+    this.botonEditar = crearBoton(this, cx, 316, 'EDITAR ESCENARIO', {
+      accion: () => abrirEditor({ texturas: this.textures, alCerrar: () => this.actualizarFuente() }),
+    });
+    this.botonCargar = crearBoton(this, cx, 316, 'CARGAR EXCEL', { accion: () => this.cargarExcel() });
     this.botonRestaurar = crearBoton(this, cx + 80, 316, 'USAR POR DEFECTO', {
       accion: () => { restaurarPorDefecto(); this.actualizarFuente(); },
     });
 
     this.textoFuente = this.add.text(6, ALTO - 6, '', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(0, 1);
     crearBotonSonido(this, ANCHO - 6, 6, { origen: [1, 0] });
-    this.add.text(ANCHO - 6, ALTO - 6, 'fase 5', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(1);
+    this.add.text(ANCHO - 6, ALTO - 6, 'fase 6', { fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave }).setOrigin(1);
     this.actualizarFuente();
     this.pintarMascotas();
   }
@@ -90,7 +94,12 @@ export class MenuScene extends Phaser.Scene {
     const rondas = datos.Config.find((c) => c.clave === 'rondas')?.valor;
     this.textoFuente.setText(`Escenario: ${nombre} · ${datos.Habitaciones.length} habitaciones · ${fs} FS · ${rondas} rondas`);
     this.botonRestaurar.setVisible(propio);
-    this.botonCargar.setX(propio ? ANCHO / 2 - 80 : ANCHO / 2);
+    // Botones de escenario centrados en una fila: EDITAR · CARGAR · (POR DEFECTO)
+    const botones = [this.botonEditar, this.botonCargar, ...(propio ? [this.botonRestaurar] : [])];
+    const sep = 10;
+    const total = botones.reduce((a, b) => a + b.width, 0) + sep * (botones.length - 1);
+    let x = ANCHO / 2 - total / 2;
+    for (const b of botones) { b.setX(x + b.width / 2); x += b.width + sep; }
   }
 
   async cargarExcel() {

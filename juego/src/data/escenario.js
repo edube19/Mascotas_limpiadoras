@@ -177,7 +177,12 @@ export function leerExcel(contenido) {
 export function crearLibro(datos) {
   const libro = XLSX.utils.book_new();
   for (const [hoja, columnas] of Object.entries(ESQUEMA)) {
-    const ws = XLSX.utils.json_to_sheet(datos[hoja] ?? [], { header: Object.keys(columnas) });
+    const cabecera = Object.keys(columnas);
+    // Las celdas vacías se dejan sin valor (no como texto vacío)
+    const filas = (datos[hoja] ?? []).map((f) => Object.fromEntries(cabecera.filter((c) => f[c] !== '' && f[c] !== undefined).map((c) => [c, f[c]])));
+    const ws = XLSX.utils.json_to_sheet(filas, { header: cabecera });
+    // Ancho de columna según el texto más largo (para que se lea al abrirlo)
+    ws['!cols'] = cabecera.map((c) => ({ wch: Math.min(60, Math.max(c.length, ...filas.map((f) => String(f[c] ?? '').length)) + 2) }));
     XLSX.utils.book_append_sheet(libro, ws, hoja);
   }
   return libro;

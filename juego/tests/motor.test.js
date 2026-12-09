@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Partida, ErrorJuego } from '../src/logic/motor.js';
+import { jugarBot, simular } from '../src/logic/bot.js';
 import escenario from '../src/data/escenario_default.json';
 
 // ── Ayudas ──────────────────────────────────────────────
@@ -419,46 +420,6 @@ describe('fin de partida', () => {
 });
 
 describe('simulación con el escenario por defecto', () => {
-  // Bot sencillo: va hacia la habitación sucia más cercana y limpia el objeto con más FS.
-  function jugarBot(p) {
-    let pasos = 0;
-    while (p.fase !== 'fin' && pasos++ < 5000) {
-      const m = p.mascotaActiva;
-      if (p.fase === 'x') {
-        const i = m.mochila.findIndex((c) => c.efecto === 'evitar_x');
-        i >= 0 ? p.usarConsumible(i) : p.aceptarX();
-        continue;
-      }
-      if (p.fase === 'asignar') {
-        const objs = p.habitacion(m.ubicacion).objetos.filter((o) => o.fs > 0 && !p.tirada.objetivos.includes(o.uid));
-        objs.sort((a, b) => b.fs - a.fs);
-        if (!objs.length) { p.terminarLimpieza(); continue; }
-        p.asignar(objs[0].uid);
-        continue;
-      }
-      // fase acción
-      if (!p.motivoNoTirar()) { p.tirar(); continue; }
-      const destino = siguientePaso(p, m.ubicacion);
-      if (destino && !p.motivoNoMover(destino)) { p.mover(destino); continue; }
-      p.terminarTurno();
-    }
-    return pasos;
-  }
-  function siguientePaso(p, desde) { // BFS hasta una habitación sucia
-    const previo = new Map([[desde, null]]);
-    const cola = [desde];
-    while (cola.length) {
-      const h = cola.shift();
-      if (h !== desde && p.suciedadHabitacion(p.habitacion(h)) > 0) {
-        let paso = h;
-        while (previo.get(paso) !== desde) paso = previo.get(paso);
-        return paso;
-      }
-      for (const v of p.vecinos(h)) if (!previo.has(v)) { previo.set(v, h); cola.push(v); }
-    }
-    return null;
-  }
-
   it('100 partidas aleatorias terminan sin errores y sin FS negativas', () => {
     const resultados = { victoria: 0, derrota: 0 };
     for (let i = 0; i < 100; i++) {
@@ -471,5 +432,21 @@ describe('simulación con el escenario por defecto', () => {
     expect(resultados.victoria + resultados.derrota).toBe(100);
     // Dato útil para balancear (se ve con `npm test -- --reporter=verbose`)
     console.log(`Bot simple, 3 mascotas, ${escenario.Config.find((c) => c.clave === 'rondas').valor} rondas → victorias: ${resultados.victoria}/100`);
+  });
+});
+
+describe('bot de simulación (para el editor)', () => {
+  it('simular devuelve porcentaje y promedios coherentes', () => {
+    const r = simular(escenario, { partidas: 40 });
+    expect(r.partidas).toBe(40);
+    expect(r.porcentaje).toBeGreaterThanOrEqual(0);
+    expect(r.porcentaje).toBeLessThanOrEqual(100);
+    if (r.victorias) expect(r.rondaMedia).toBeLessThanOrEqual(13);
+    if (r.victorias < 40) expect(r.limpioMedio).toBeLessThan(100);
+  });
+
+  it('con más rondas el bot gana más', () => {
+    const conRondas = (n) => ({ ...escenario, Config: escenario.Config.map((c) => (c.clave === 'rondas' ? { ...c, valor: n } : c)) });
+    expect(simular(conRondas(30), { partidas: 30 }).porcentaje).toBeGreaterThan(simular(conRondas(6), { partidas: 30 }).porcentaje);
   });
 });

@@ -29,10 +29,66 @@
     #panel select { font: inherit; background: #1d1724; color: #fff6e6; border: 2px solid #4a3d5c; padding: 4px; }
     #panel .nota { color: #c9b8a6; font-size: 11px; }
     #panel .desc { color: #c9b8a6; }
+    /* Editor de escenario */
+    #editor { position: fixed; inset: 0; z-index: 5; background: #1d1724; color: #fff6e6; overflow: auto; font: 13px/1.5 system-ui, sans-serif; }
+    #editor[hidden] { display: none; }
+    #editor header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; background: #2a2136; border-bottom: 4px solid #15101b; }
+    #editor h2 { font: 12px "Press Start 2P", monospace; color: #ffcc4d; margin: 0; }
+    #editor h3 { font: 10px "Press Start 2P", monospace; margin: 18px 0 8px; line-height: 1.6; }
+    #editor h3.mal { color: #ff9a8a; }
+    #editor .nombre input { width: 14em; }
+    #editor .acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+    #editor button { font: 9px "Press Start 2P", monospace; padding: 8px 10px; border: 0; background: #4a3d5c; color: #fff6e6; cursor: pointer; }
+    #editor button:hover:not(:disabled) { filter: brightness(1.2); }
+    #editor button:disabled { opacity: 0.4; cursor: default; }
+    #editor button.principal { background: #ffcc4d; color: #1d1724; }
+    #editor button.peligro { background: #c2483d; }
+    #editor button.mini { padding: 4px 6px; font-size: 8px; margin-left: 2px; }
+    #editor button.agregar { margin-top: 10px; }
+    #editor .pestanas { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 16px 0; border-bottom: 2px solid #4a3d5c; }
+    #editor .pestanas button { background: #2a2136; }
+    #editor .pestanas button.activa { background: #4a3d5c; color: #ffcc4d; }
+    #editor .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; padding: 4px 16px 40px; }
+    @media (max-width: 1000px) { #editor .cuerpo { grid-template-columns: 1fr; } }
+    #editor input, #editor select { font: inherit; background: #15101b; color: #fff6e6; border: 2px solid #4a3d5c; padding: 3px 5px; width: 100%; box-sizing: border-box; }
+    #editor input[type=radio] { width: auto; }
+    #editor input:focus, #editor select:focus { outline: none; border-color: #ffcc4d; }
+    #editor .tablaScroll { overflow-x: auto; }
+    #editor table { border-collapse: collapse; width: 100%; }
+    #editor th { font: 8px "Press Start 2P", monospace; color: #c9b8a6; text-align: left; padding: 6px 4px; border-bottom: 2px solid #4a3d5c; cursor: help; white-space: nowrap; }
+    #editor td { padding: 3px 4px; border-bottom: 1px solid #2a2136; vertical-align: top; }
+    #editor td.num { color: #8a7a9a; text-align: right; padding-top: 7px; }
+    #editor td.icono canvas { image-rendering: pixelated; margin-top: 4px; }
+    #editor td.filaAcciones { white-space: nowrap; }
+    #editor .chips { display: flex; flex-wrap: wrap; gap: 3px; }
+    #editor .chip { font: 11px system-ui, sans-serif; padding: 2px 7px; background: transparent; border: 2px solid #4a3d5c; color: #c9b8a6; }
+    #editor .chip.on { background: #8fe39a; border-color: #8fe39a; color: #1d1724; }
+    #editor .chip.mal { border-color: #ff9a8a; color: #ff9a8a; }
+    #editor .regla { display: grid; grid-template-columns: 16em 6em 1fr; gap: 10px; align-items: center; padding: 6px 0; }
+    #editor .nota { color: #c9b8a6; font-size: 12px; margin: 4px 0; }
+    #editor .estado { border-left: 2px solid #4a3d5c; padding-left: 16px; }
+    @media (max-width: 1000px) { #editor .estado { border-left: 0; padding-left: 0; } }
+    #editor .estado ul { padding-left: 18px; margin: 0; }
+    #editor ul.errores li { color: #ff9a8a; margin-bottom: 4px; }
+    #editor ul.avisos li { color: #c9b8a6; margin-bottom: 4px; }
+    #editor .bien { color: #8fe39a; font-weight: bold; }
+    #editor svg.plano { width: 100%; max-width: 640px; display: block; background: #15101b; }
+    #editor svg .hab { fill: #3d3150; stroke: #8a6fb0; stroke-width: 2; }
+    #editor svg .hab.inicio { fill: #2f4a3a; stroke: #8fe39a; }
+    #editor svg .puerta { stroke: #c8a050; stroke-width: 6; }
+    #editor svg .puerta.lejos { stroke-dasharray: 6 4; stroke-width: 3; }
+    #editor svg text { fill: #fff6e6; font: 12px system-ui, sans-serif; }
+    #editor svg .nombre { font-weight: bold; fill: #ffcc4d; }
+    #editor svg .dato { fill: #c9b8a6; font-size: 11px; }
+    #editor svg .pos { fill: #6f6280; font-size: 10px; }
+    #editor table.sim { margin-top: 12px; max-width: 760px; }
+    #editor table.sim td { padding: 6px 4px; }
+    #editor .barra { display: inline-block; height: 8px; background: #8fe39a; max-width: 120px; vertical-align: middle; }
   </style>
 </head>
 <body>
   <div id="juego"></div>
+  <div id="editor" hidden></div>
   <div id="panel" hidden></div>
   <script type="module" src="/src/main.js"></script>
 </body>

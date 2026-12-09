@@ -130,6 +130,15 @@ describe('leerExcel', () => {
     expect(r.datos).toEqual(copia());
   });
 
+  it('al exportar, las celdas vacías quedan sin valor y las columnas tienen ancho', () => {
+    const libro = crearLibro(copia());
+    const ws = libro.Sheets.Limpieza;
+    const celdas = Object.keys(ws).filter((k) => !k.startsWith('!')).map((k) => ws[k]);
+    expect(celdas.some((c) => c.v === '')).toBe(false);
+    expect(ws['!cols']).toHaveLength(6);
+    expect(Object.keys(libro.Sheets)).toEqual(['Config', 'Habitaciones', 'Objetos', 'Consumibles', 'Limpieza']);
+  });
+
   it('avisa si falta una hoja', () => {
     const libro = crearLibro(copia());
     libro.SheetNames = libro.SheetNames.filter((n) => n !== 'Limpieza');

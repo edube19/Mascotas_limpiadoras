@@ -23,10 +23,11 @@ juego/
 │  ├─ main.js              configuración de Phaser (pixel art, escalado)
 │  ├─ config.js            resolución, fuente, colores, mascotas
 │  ├─ scenes/              Boot → Menú → Juego → Resultado
-│  ├─ logic/               reglas en JS puro (sin Phaser): dado, plano de la casa…
+│  ├─ logic/               reglas en JS puro (sin Phaser): dado, plano de la casa, motor, bot de simulación
 │  ├─ data/                escenario.js (leer/validar Excel), almacen.js (escenario activo),
 │  │                       escenario_default.json (generado desde datos_escenario.xlsx)
-│  ├─ ui/                  panel.js (ventanas HTML), boton.js (botón pixel y de sonido), intercambio.js (diálogos)
+│  ├─ ui/                  panel.js (ventanas HTML), boton.js (botón pixel y de sonido), intercambio.js (diálogos),
+│  │                       editor.js (editor de escenario)
 │  ├─ fx/efectos.js        partículas, textos flotantes, destellos, cartas que vuelan
 │  ├─ audio/sonidos.js     sonidos chiptune sintetizados (Web Audio, sin archivos)
 │  └─ art/                 pixel art dibujado con código: mascotas.js (animadas), casa.js (pisos, paredes,
@@ -43,7 +44,8 @@ juego/
 - ✅ Fase 3: juego completo con arte provisional.
 - ✅ Fase 4: animaciones, partículas y sonidos.
 - ✅ Fase 5: arte final pixel art (dibujado con código).
-- ⏳ Fase 6: editor de escenario y exportar Excel.
+- ✅ Fase 6: editor de escenario, prueba de dificultad y exportar Excel.
+- ⏳ Fase 7: build y publicación.
 
 ## Cómo se juega en pantalla
 1. **Menú:** toca una mascota para que juegue o no, y pulsa **JUGAR**.
@@ -56,9 +58,16 @@ juego/
 8. **TERMINAR TURNO** pasa a la siguiente mascota. Abajo, las tarjetas de mascotas muestran su mochila y equipo (clic = detalle). **HISTORIAL** muestra todo lo que pasó.
 
 ## Cambiar el escenario
-Hay dos caminos:
-1. **Para todos (el escenario que trae el juego):** edita `datos_escenario.xlsx` y ejecuta `npm run datos`. Si hay errores, los muestra con hoja y fila y no cambia nada.
-2. **Solo para probar en tu navegador:** en el menú, **CARGAR EXCEL**. Si el archivo tiene errores aparece la lista; si está bien, se usa en las próximas partidas y se recuerda. **USAR POR DEFECTO** vuelve al escenario original.
+Hay tres caminos:
+1. **Editor dentro del juego:** en el menú, **EDITAR ESCENARIO**.
+   - Pestañas para las reglas (rondas…), habitaciones, objetos y cartas. Pasa el mouse sobre los títulos de columna para ver qué significa cada una.
+   - Las **puertas** se ponen o quitan con los botones de cada habitación (se marcan en las dos).
+   - A la derecha se ven los **errores y avisos en vivo**, con el mismo número de fila que tendrá el Excel.
+   - **Plano y dificultad:** dibuja el plano y **PROBAR DIFICULTAD** juega 200 partidas con un bot (1, 2 y 3 mascotas) para estimar el % de victorias.
+   - **USAR EN EL JUEGO** lo aplica a las próximas partidas (se recuerda en el navegador). **EXPORTAR EXCEL** descarga un `.xlsx` con el formato de `datos_escenario.xlsx`. **ABRIR EXCEL** carga uno en el editor aunque tenga errores, para corregirlos ahí.
+   - Si cierras sin aplicar, los cambios quedan como **borrador** y vuelven al abrir el editor. **DESCARTAR** los olvida.
+2. **Para todos (el escenario que trae el juego):** edita `datos_escenario.xlsx` (o reemplázalo por uno exportado desde el editor) y ejecuta `npm run datos`. Si hay errores, los muestra con hoja y fila y no cambia nada.
+3. **Solo para probar en tu navegador:** en el menú, **CARGAR EXCEL**. Si el archivo tiene errores aparece la lista; si está bien, se usa en las próximas partidas y se recuerda. **USAR POR DEFECTO** vuelve al escenario original.
 
 ## Arte y nombres del Excel
 Todo el arte se dibuja con código (no hay archivos de imagen). El juego elige el dibujo según el **nombre** que pongas en el Excel:
