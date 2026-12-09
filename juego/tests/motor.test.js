@@ -66,7 +66,8 @@ describe('inicio de partida', () => {
 
   it('crea copias con cantidad y lee la Config', () => {
     const p = nueva(['perro'], escenario);
-    expect(p.maxRondas).toBe(13);
+    expect(p.maxRondas).toBe(12);
+    expect(p.turnosPorRonda).toBe(3);
     expect(p.suciedadInicial).toBe(70);
     expect(p.habitaciones.flatMap((h) => h.objetos).filter((o) => o.nombre.startsWith('Silla'))).toHaveLength(4);
     expect(p.mazo).toHaveLength(17);
@@ -144,14 +145,14 @@ describe('dado y la X', () => {
   });
 
   it('la Ración de comida evita la X y vuelve a tirar', () => {
-    const p = nueva(['gato']);
+    const p = nueva(['conejo']);
     ubicar(p, 'a');
-    dar(p, 'gato', 'racion');
+    dar(p, 'conejo', 'racion');
     dados(p, D6('X'), D6(4));
     p.tirar();
     expect(() => p.usarConsumible(0)).not.toThrow();
     expect(p.fase).toBe('asignar');
-    expect(p.tirada.total).toBe(4);
+    expect(p.tirada.total).toBe(5); // 4 + 1 del conejo
   });
 
   it('la Ración de comida no se puede usar sin X', () => {
@@ -171,7 +172,7 @@ describe('dado y la X', () => {
     dados(p, D6(1), D6(5));
     p.tirar();
     p.usarConsumible(0);
-    expect(p.tirada.total).toBe(5);
+    expect(p.tirada.total).toBe(6); // 5 + 1 del conejo
     p.asignar(uid(p, 'Mesa'), 2);
     expect(() => p.usarConsumible(0)).toThrow('antes de asignar');
   });
@@ -207,8 +208,9 @@ describe('habilidades', () => {
   it('el conejo reparte entre 2 objetos de su habitación', () => {
     const p = nueva(['conejo']);
     ubicar(p, 'a');
-    dados(p, D6(5));
+    dados(p, D6(4)); // 4 + 1 del conejo = 5
     p.tirar();
+    expect(p.tirada.total).toBe(5);
     p.asignar(uid(p, 'Mesa'), 2);
     expect(p.fase).toBe('asignar');
     expect(() => p.asignar(uid(p, 'Vaso'), 1)).toThrow('todos los puntos que quedan');
@@ -217,6 +219,30 @@ describe('habilidades', () => {
     expect(fs(p, 'Vaso')).toBe(1);
     expect(p.fase).toBe('accion');
     expect(p.yaLimpio).toBe(true);
+  });
+
+  it('el gato cae de pie: si saca X vuelve a tirar, solo una vez por turno', () => {
+    const p = nueva(['gato']);
+    ubicar(p, 'a');
+    dados(p, D6('X'), D6(3));
+    p.tirar();
+    expect(p.fase).toBe('asignar');
+    expect(p.tirada.total).toBe(3);
+    expect(p.sacarEventos().map((e) => e.tipo)).toContain('relanzar_x');
+    // En el turno siguiente vuelve a tener su relanzamiento, pero una segunda X sí cuenta
+    p.terminarTurno();
+    dados(p, D6('X'), D6('X'));
+    p.tirar();
+    expect(p.fase).toBe('x');
+  });
+
+  it('el conejo suma +1 a su tirada', () => {
+    const p = nueva(['conejo']);
+    ubicar(p, 'a');
+    dados(p, D6(2));
+    p.tirar();
+    expect(p.tirada.total).toBe(3);
+    expect(p.sacarEventos().find((e) => e.tipo === 'tirada').texto).toMatch(/2 \+ 1 \(conejo\) = 3/);
   });
 
   it('el perro o el gato solo limpian 1 objeto por tirada', () => {
@@ -392,11 +418,31 @@ describe('intercambio de consumibles', () => {
 
 describe('fin de partida', () => {
   it('pierden si llegan los dueños', () => {
-    const p = nueva(['perro', 'gato']); // 3 rondas
-    for (let i = 0; i < 6; i++) p.terminarTurno();
+    const p = nueva(['perro', 'gato']); // 3 rondas × 3 turnos
+    for (let i = 0; i < 8; i++) p.terminarTurno();
+    expect(p.fase).not.toBe('fin');
+    p.terminarTurno();
     expect(p.fase).toBe('fin');
     expect(p.resultado).toBe('derrota');
     expect(() => p.mover('a')).toThrow('terminó');
+  });
+
+  it('cada ronda tiene 3 turnos: con 2 mascotas se alternan y con 1 juega las 3 veces', () => {
+    const dos = nueva(['perro', 'gato']);
+    const orden = [];
+    for (let i = 0; i < 6; i++) { orden.push(`${dos.ronda}:${dos.mascotaActiva.id}`); dos.terminarTurno(); }
+    expect(orden).toEqual(['1:perro', '1:gato', '1:perro', '2:gato', '2:perro', '2:gato']);
+    const una = nueva(['conejo']);
+    for (let i = 0; i < 3; i++) { expect(una.ronda).toBe(1); expect(una.turnoEnRonda).toBe(i + 1); una.terminarTurno(); }
+    expect(una.ronda).toBe(2);
+  });
+
+  it('turnos_por_ronda se puede cambiar en Config', () => {
+    const datos = { ...MINI, Config: [...MINI.Config.filter((c) => c.clave !== 'turnos_por_ronda'), { clave: 'turnos_por_ronda', valor: 2 }] };
+    const p = nueva(['perro', 'gato', 'conejo'], datos);
+    p.terminarTurno(); p.terminarTurno();
+    expect(p.ronda).toBe(2);
+    expect(p.mascotaActiva.id).toBe('conejo');
   });
 
   it('ganan al limpiar toda la casa', () => {

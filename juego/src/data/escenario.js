@@ -18,7 +18,7 @@ export const EFECTOS = {
   Consumibles: ['evitar_x', 'relanzar', 'bonus', 'turno_extra', 'mover_extra'],
   Limpieza: ['bonus', 'ignorar_fragil', 'reducir_fragil', 'dado_extra', 'movimiento_extra'],
 };
-export const CLAVES_CONFIG = ['rondas', 'recompensas_por_habitacion', 'movimiento_por_turno'];
+export const CLAVES_CONFIG = ['rondas', 'turnos_por_ronda', 'recompensas_por_habitacion', 'movimiento_por_turno'];
 
 const SI = new Set(['1', 'si', 'sí', 'x', 'true', 'verdadero']);
 
@@ -68,6 +68,9 @@ export function validar(datos, hojasPresentes = HOJAS) {
   });
   if (config.rondas === undefined) errores.push('Config: falta la clave "rondas".');
   else if (esNumero(config.rondas) && (!esEntero(config.rondas) || config.rondas < 1)) errores.push('Config: "rondas" debe ser un número entero mayor que 0.');
+  const t = config.turnos_por_ronda;
+  if (t === undefined) avisos.push('Config: falta "turnos_por_ronda" (se usará 3).');
+  else if (esNumero(t) && (!esEntero(t) || t < 1)) errores.push('Config: "turnos_por_ronda" debe ser un número entero mayor que 0.');
   for (const clave of ['recompensas_por_habitacion', 'movimiento_por_turno']) {
     const v = config[clave];
     if (v === undefined) avisos.push(`Config: falta "${clave}" (se usará 1).`);

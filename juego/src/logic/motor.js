@@ -10,10 +10,16 @@
 import { tirarDado, tirarDadoMascota, CARA_X } from './dado.js';
 import { construirGrafo, habitacionInicial } from './casa.js';
 
+/**
+ * Habilidades de cada mascota (datos, para poder ajustarlas y simular):
+ *   dadoExtra: caras de un dado extra en cada tirada · bonus: +N a cada tirada
+ *   ignoraFragil: sin penalización en objetos delicados · objetivos: objetos entre los que reparte la tirada
+ *   movimiento: movimientos extra por turno · relanzarX: si saca X, vuelve a tirar (una vez por turno)
+ */
 export const MASCOTAS_INFO = {
-  perro: { nombre: 'Perro' },
-  gato: { nombre: 'Gato' },
-  conejo: { nombre: 'Conejo' },
+  perro: { nombre: 'Perro', dadoExtra: 4 },
+  gato: { nombre: 'Gato', ignoraFragil: true, relanzarX: true },
+  conejo: { nombre: 'Conejo', objetivos: 2, bonus: 1 },
 };
 
 export class ErrorJuego extends Error {}
@@ -32,6 +38,8 @@ export class Partida {
     this.maxRondas = num(rondas ?? this.config.rondas, 10);
     this.recompensasPorHabitacion = num(this.config.recompensas_por_habitacion, 1);
     this.movimientoPorTurno = num(this.config.movimiento_por_turno, 1);
+    // Cada ronda tiene siempre los mismos turnos: con menos mascotas, alguna juega más de una vez por ronda.
+    this.turnosPorRonda = Math.max(1, num(this.config.turnos_por_ronda, 3));
 
     // Habitaciones y objetos
     const habs = [...datos.Habitaciones].sort((a, b) => num(a.orden) - num(b.orden));
@@ -71,6 +79,7 @@ export class Partida {
 
     this.ronda = 1;
     this.indiceTurno = 0;
+    this.turnoEnRonda = 1;
     this.resultado = null;
     this.turnoExtra = false;
     this.eventos = [];
@@ -114,11 +123,11 @@ export class Partida {
   /** Penalización real que sufre la mascota en un objeto. */
   penalizacionPara(m, obj) {
     if (!obj.penalizacion) return 0;
-    if (m.id === 'gato' || this.tieneEfectoEquipo(m, 'ignorar_fragil')) return 0;
+    if (MASCOTAS_INFO[m.id].ignoraFragil || this.tieneEfectoEquipo(m, 'ignorar_fragil')) return 0;
     return Math.max(0, obj.penalizacion - this.sumaEquipo(m, 'reducir_fragil'));
   }
 
-  maxObjetivos(m) { return m.id === 'conejo' ? 2 : 1; }
+  maxObjetivos(m) { return MASCOTAS_INFO[m.id].objetivos ?? 1; }
 
   exigir(motivo) { if (motivo) throw new ErrorJuego(motivo); }
   exigirEnJuego() { this.exigir(this.fase === 'fin' ? 'La partida ya terminó.' : null); }
@@ -131,7 +140,8 @@ export class Partida {
     this.tirada = null;
     this.yaLimpio = false;
     this.intercambioUsado = false;
-    this.movimientosRestantes = this.movimientoPorTurno + this.sumaEquipo(m, 'movimiento_extra');
+    this.movimientosRestantes = this.movimientoPorTurno + (MASCOTAS_INFO[m.id].movimiento ?? 0) + this.sumaEquipo(m, 'movimiento_extra');
+    this.xRelanzada = false;
     this.movimientosFueraDeTurno = new Map(); // idMascota → movimientos extra pendientes (por habitación limpiada)
     this.emitir('turno', `Turno de ${m.nombre}.`, { mascota: m.id });
   }
@@ -151,9 +161,10 @@ export class Partida {
       this.iniciarTurno();
       return;
     }
-    this.indiceTurno++;
-    if (this.indiceTurno >= this.mascotas.length) {
-      this.indiceTurno = 0;
+    this.indiceTurno = (this.indiceTurno + 1) % this.mascotas.length;
+    this.turnoEnRonda++;
+    if (this.turnoEnRonda > this.turnosPorRonda) {
+      this.turnoEnRonda = 1;
       this.ronda++;
       if (this.ronda > this.maxRondas) {
         this.ronda = this.maxRondas;
@@ -225,7 +236,13 @@ export class Partida {
 
   lanzarDados() {
     const m = this.mascotaActiva;
-    const d6 = tirarDadoMascota(this.rng);
+    const info = MASCOTAS_INFO[m.id];
+    let d6 = tirarDadoMascota(this.rng);
+    if (d6 === CARA_X && info.relanzarX && !this.xRelanzada) {
+      this.xRelanzada = true;
+      this.emitir('relanzar_x', `${m.nombre} sacó X pero cae de pie: ¡vuelve a tirar!`, { mascota: m.id });
+      d6 = tirarDadoMascota(this.rng);
+    }
     if (d6 === CARA_X) {
       this.fase = 'x';
       this.tirada = { dados: [{ tipo: 'd6', valor: CARA_X }], bonus: 0, total: 0, restantes: 0, objetivos: [] };
@@ -233,7 +250,7 @@ export class Partida {
       return;
     }
     const dados = [{ tipo: 'd6', valor: d6 }];
-    if (m.id === 'perro') dados.push({ tipo: 'd4', valor: tirarDado(4, this.rng) });
+    if (info.dadoExtra) dados.push({ tipo: `d${info.dadoExtra}`, valor: tirarDado(info.dadoExtra, this.rng) });
     for (const e of m.equipo.filter((x) => x.efecto === 'dado_extra')) {
       dados.push({ tipo: `d${e.valor || 4}`, valor: tirarDado(e.valor || 4, this.rng), de: e.nombre });
       if (e.usos !== null) {
@@ -242,11 +259,14 @@ export class Partida {
       }
     }
     m.equipo = m.equipo.filter((e) => e.usos === null || e.usos > 0);
-    const bonus = this.sumaEquipo(m, 'bonus');
+    const deHabilidad = info.bonus ?? 0;
+    const deEquipo = this.sumaEquipo(m, 'bonus');
+    const bonus = deHabilidad + deEquipo;
     const total = dados.reduce((a, d) => a + d.valor, 0) + bonus;
     this.tirada = { dados, bonus, total, restantes: total, objetivos: [] };
     this.fase = 'asignar';
-    this.emitir('tirada', `${m.nombre} tiró ${dados.map((d) => d.valor).join(' + ')}${bonus ? ` + ${bonus} (equipo)` : ''} = ${total} puntos.`, { mascota: m.id, tirada: this.tirada });
+    const extras = `${deHabilidad ? ` + ${deHabilidad} (${m.nombre.toLowerCase()})` : ''}${deEquipo ? ` + ${deEquipo} (equipo)` : ''}`;
+    this.emitir('tirada', `${m.nombre} tiró ${dados.map((d) => d.valor).join(' + ')}${extras} = ${total} puntos.`, { mascota: m.id, tirada: this.tirada });
   }
 
   aceptarX() {

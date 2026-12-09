@@ -42,8 +42,8 @@ export class MenuScene extends Phaser.Scene {
       const spr = this.add.sprite(x, 186, m.textura).setScale(4).play(`${id}_quieto`).setInteractive({ useHandCursor: true });
       const tween = this.tweens.add({ targets: spr, y: 180, duration: 380, yoyo: true, repeat: -1, delay: i * 140, ease: 'Sine.inOut' });
       const nombre = this.add.text(x, 226, m.nombre.toUpperCase(), { fontFamily: FUENTE, fontSize: '10px', color: COLORES.texto }).setOrigin(0.5);
-      const hab = this.add.text(x, 238, m.habilidad, {
-        fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave, align: 'center', wordWrap: { width: 90 }, lineSpacing: 3,
+      const hab = this.add.text(x, 238, m.habilidadCorta, {
+        fontFamily: FUENTE, fontSize: '6px', color: COLORES.textoSuave, align: 'center', wordWrap: { width: 104 }, lineSpacing: 3,
       }).setOrigin(0.5, 0);
       spr.on('pointerdown', () => this.alternar(id));
       nombre.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.alternar(id));

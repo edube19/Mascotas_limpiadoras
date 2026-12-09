@@ -20,7 +20,14 @@ export const COLORES = {
 };
 
 export const MASCOTAS = {
-  perro: { nombre: 'Perro', textura: 'perro', habilidad: '+1d4 a su tirada' },
-  gato: { nombre: 'Gato', textura: 'gato', habilidad: 'Ignora penalidades' },
-  conejo: { nombre: 'Conejo', textura: 'conejo', habilidad: 'Reparte en 2 objetos' },
+  // habilidadCorta: para el menú (2 líneas). habilidad: texto completo (ficha de la mascota).
+  perro: { nombre: 'Perro', textura: 'perro', habilidadCorta: '+1d4 a cada tirada', habilidad: 'Suma 1d4 a cada tirada.' },
+  gato: {
+    nombre: 'Gato', textura: 'gato', habilidadCorta: 'Ignora delicados y relanza la X',
+    habilidad: 'Ignora la penalización de los objetos delicados. Cae de pie: si saca X, vuelve a tirar (1 vez por turno).',
+  },
+  conejo: {
+    nombre: 'Conejo', textura: 'conejo', habilidadCorta: '+1 al dado y reparte en 2',
+    habilidad: 'Suma +1 a cada tirada y puede repartir los puntos entre 2 objetos de su habitación.',
+  },
 };

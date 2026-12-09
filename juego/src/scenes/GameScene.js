@@ -51,7 +51,8 @@ export class GameScene extends Phaser.Scene {
     this.capaToasts = this.add.container(0, 0).setDepth(PROF.avisos);
 
     // Barra superior fija
-    this.textoRonda = this.add.text(8, 10, '', T(10, COLORES.acento));
+    this.textoRonda = this.add.text(8, 6, '', T(10, COLORES.acento));
+    this.textoTurno = this.add.text(8, 19, '', T(5, COLORES.textoSuave));
     this.barra = this.add.graphics();
     this.textoBarra = this.add.text(0, 10, '', T(6, COLORES.textoSuave));
     crearBoton(this, ANCHO - 8, 4, 'MENÚ', { tam: 6, origen: [1, 0], accion: () => this.salir() });
@@ -193,6 +194,8 @@ export class GameScene extends Phaser.Scene {
     const p = this.p;
     const urgente = p.maxRondas - p.ronda < 2 && p.fase !== 'fin';
     this.textoRonda.setText(`RONDA ${p.ronda}/${p.maxRondas}`).setColor(urgente ? '#ff9a8a' : COLORES.acento);
+    // Con menos mascotas que turnos por ronda, se muestra en qué turno de la ronda van
+    this.textoTurno.setText(p.mascotas.length !== p.turnosPorRonda && p.fase !== 'fin' ? `turno ${p.turnoEnRonda} de ${p.turnosPorRonda}` : '');
     const limpio = (p.suciedadInicial - p.suciedadTotal) / p.suciedadInicial;
     if (limpio === this.limpioVisto) return this.pintarBarra(limpio);
     // La barra crece poco a poco hasta el valor real
@@ -545,10 +548,11 @@ export class GameScene extends Phaser.Scene {
   // ───────────────────────── avisos grandes ─────────────────────────
 
   toastPorEvento(e) {
-    const retraso = e.tipo === 'x' ? 520 : 0; // la X se anuncia cuando el dado termina de rodar
+    const retraso = e.tipo === 'x' || e.tipo === 'relanzar_x' ? 520 : 0; // la X se anuncia cuando el dado termina de rodar
     const textos = {
       turno: [`TURNO: ${this.p.mascota(e.mascota)?.nombre.toUpperCase()}`, COLORES.texto],
       x: ['¡X! SE DISTRAJO', '#ff9a8a'],
+      relanzar_x: ['¡X! PERO CAE DE PIE', COLORES.acento],
       habitacion_limpia: [e.texto.toUpperCase(), '#8fe39a'],
       recompensa: [`+ ${e.carta?.nombre}`, COLORES.acento],
       fin: [e.resultado === 'victoria' ? '¡CASA LIMPIA!' : '¡LLEGARON LOS DUEÑOS!', COLORES.acento],
@@ -627,6 +631,15 @@ export class GameScene extends Phaser.Scene {
         });
         break;
       }
+      case 'relanzar_x':
+        this.time.delayedCall(520, () => {
+          sonar('usar');
+          if (!spr || spr.paseo?.isPlaying()) return;
+          // Voltereta: gira en el aire y aterriza en su sitio
+          this.tweens.add({ targets: spr, angle: 360, duration: 420, ease: 'Cubic.out', onComplete: () => spr.setAngle(0) });
+          this.tweens.add({ targets: spr, y: spr.y - 12, duration: 210, yoyo: true, ease: 'Quad.out' });
+        });
+        break;
       case 'movimiento_extra':
         this.time.delayedCall(700, () => { sonar('mover_extra'); this.saltar(e.mascota, 10); });
         break;

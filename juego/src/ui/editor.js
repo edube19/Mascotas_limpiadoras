@@ -12,7 +12,8 @@ import { MASCOTAS } from '../config.js';
 const CLAVE_BORRADOR = 'mascotas_limpiadoras.borrador';
 
 const AYUDA_CONFIG = {
-  rondas: 'Rondas antes de que vuelvan los dueños. Cada ronda juega cada mascota una vez.',
+  rondas: 'Rondas antes de que vuelvan los dueños.',
+  turnos_por_ronda: 'Turnos en cada ronda. Si juegan menos mascotas que turnos, se alternan (con 1 mascota, juega todos).',
   recompensas_por_habitacion: 'Cartas que recibe la mascota que termina de limpiar una habitación.',
   movimiento_por_turno: 'Habitaciones que se puede mover cada mascota por turno.',
 };
@@ -393,7 +394,7 @@ export function abrirEditor({ texturas, alCerrar } = {}) {
     else piezas.push(dibujarPlano(datos, habs));
 
     piezas.push(el('h3', { texto: 'Dificultad' }),
-      el('p', { clase: 'nota', texto: 'Un bot sencillo juega 200 partidas con 1, 2 y 3 mascotas. Un jugador real suele ganar algo más (usa cartas e intercambios). Con el escenario por defecto el bot gana ~60% con 3 mascotas.' }));
+      el('p', { clase: 'nota', texto: 'Un bot sencillo juega 200 partidas con 1, 2 y 3 mascotas. Un jugador real suele ganar algo más (usa cartas e intercambios). Con el escenario por defecto (12 rondas de 3 turnos) el bot gana ~72% con 3 mascotas.' }));
     const { errores } = validar(datos);
     const btn = boton('PROBAR DIFICULTAD', () => probarDificultad(btn), 'principal');
     if (errores.length) { btn.disabled = true; btn.title = 'Corrige los errores primero'; }

@@ -2,7 +2,11 @@
   "Config": [
     {
       "clave": "rondas",
-      "valor": 13
+      "valor": 12
+    },
+    {
+      "clave": "turnos_por_ronda",
+      "valor": 3
     },
     {
       "clave": "recompensas_por_habitacion",

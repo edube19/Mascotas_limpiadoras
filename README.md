@@ -10,7 +10,7 @@ Un perro, un gato y un conejo deben **limpiar la casa antes de que vuelvan los d
 
 ## Cómo abrir el prototipo
 1. Haz doble clic en `index.html` (se abre en tu navegador).
-2. En el menú elige qué mascotas juegan (1 a 3) y cuántas rondas hay antes de que lleguen los dueños.
+2. En el menú elige qué mascotas juegan (1 a 3). Las rondas se cambian en el editor o en el Excel.
 3. Pulsa **▶ Jugar**.
 
 > Cargar/descargar Excel requiere conexión a internet (usa una librería online). El resto funciona sin conexión.
@@ -41,7 +41,8 @@ Dejar **todas las fichas de suciedad (FS)** de la casa en 0 antes de que termine
 1. **Muévete (opcional):** puedes avanzar **1 habitación** conectada. Puedes moverte antes o después de limpiar. Pueden estar varias mascotas en la misma habitación.
 2. **Lanza el dado.**
    - Si sale **X**, pierdes el turno (salvo que uses una carta que lo evite).
-   - El perro suma 1d4 y el equipo puede sumar puntos o dados extra.
+   - El perro suma 1d4, el conejo +1 y el equipo puede sumar puntos o dados extra.
+   - Si al gato le sale X, vuelve a tirar (una vez por turno).
 3. **Asigna los puntos** a un objeto **de la habitación donde estás**.
    - Se limpian tantas FS como puntos tengas, **menos la penalización** si el objeto es delicado.
    - Los puntos que sobren se pierden.
@@ -50,7 +51,7 @@ Dejar **todas las fichas de suciedad (FS)** de la casa en 0 antes de que termine
    - robas **1 recompensa**;
    - **todas las mascotas que estén ahí** ganan **1 movimiento extra**.
 5. **Intercambio (1 vez por turno):** puedes darle un consumible a otra mascota si está en tu misma habitación, o intercambiar uno por uno con cualquiera esté donde esté.
-6. Pasa el turno a la siguiente mascota. Cuando todas jugaron, avanza una **ronda**.
+6. Pasa el turno a la siguiente mascota. Cada **ronda tiene 3 turnos**: con 3 mascotas juega cada una; con 2 se alternan; con 1 juega las 3 veces.
 
 ## Recompensas
 - **Consumibles** 🍖: se guardan en la mochila y se gastan al usarlos (clic sobre la carta cuando está resaltada).
@@ -60,8 +61,8 @@ Dejar **todas las fichas de suciedad (FS)** de la casa en 0 antes de que termine
 | | Habilidad |
 |---|---|
 | 🐶 Perro | +1d4 a su tirada |
-| 🐱 Gato | Ignora penalizaciones de objetos delicados |
-| 🐰 Conejo | Reparte su tirada entre 2 objetos |
+| 🐱 Gato | Ignora penalizaciones de objetos delicados. Si saca X, vuelve a tirar (1 vez por turno) |
+| 🐰 Conejo | +1 a cada tirada y reparte sus puntos entre 2 objetos |
 
 ---
 
@@ -75,7 +76,7 @@ Hay dos formas:
 ### Hojas del Excel
 | Hoja | Columnas |
 |---|---|
-| Config | `clave`, `valor` (`rondas`, `recompensas_por_habitacion`, `movimiento_por_turno`) |
+| Config | `clave`, `valor` (`rondas`, `turnos_por_ronda`, `recompensas_por_habitacion`, `movimiento_por_turno`) |
 | Habitaciones | `id`, `nombre`, `orden`, `col`, `fila` (posición en el plano), `conecta` (ids separados por coma), `inicio` (1 = habitación inicial) |
 | Objetos | `habitacion_id`, `nombre`, `fs`, `penalizacion`, `cantidad` |
 | Consumibles | `nombre`, `efecto`, `valor`, `cantidad`, `descripcion` |

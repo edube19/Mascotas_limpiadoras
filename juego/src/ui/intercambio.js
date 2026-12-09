@@ -84,5 +84,5 @@ export function mostrarDetalleMascota(p, m, habilidad) {
     return f;
   };
   nodo.append(seccion('Mochila (consumibles)', m.mochila, 'Vacía.'), seccion('Equipo (objetos de limpieza)', m.equipo, 'Sin equipo.'));
-  mostrarPanel({ titulo: m.nombre, texto: `${habilidad}. Está en ${p.habitacion(m.ubicacion).nombre}.`, nodo });
+  mostrarPanel({ titulo: m.nombre, texto: `${habilidad} Está en ${p.habitacion(m.ubicacion).nombre}.`, nodo });
 }

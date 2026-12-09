@@ -30,15 +30,15 @@ Le pone muchísimas ganas a todo: corre, empuja y frota con energía.
 
 ### 🐱 Gato — *El delicado*
 Se mueve con elegancia entre vasos y cristales sin romper nada.
-- **Habilidad:** **ignora las penalizaciones** de los objetos delicados.
-- **Rendimiento:** 2,5 puntos por turno, pero siempre completos.
-- **Punto débil:** es la mascota que menos puntos saca.
+- **Habilidad:** **ignora las penalizaciones** de los objetos delicados y **cae de pie**: si saca X, vuelve a tirar (una vez por turno).
+- **Rendimiento:** 2,5 puntos por tirada, siempre completos, y casi nunca pierde el turno (la X solo le cuenta si sale dos veces seguidas).
+- **Punto débil:** es la mascota que menos puntos saca por tirada.
 - **Le conviene:** vasos, vajilla, espejo, ventanal, florero y lámpara.
 
 ### 🐰 Conejo — *El ágil*
 Salta de un lado a otro sin perder el ritmo.
-- **Habilidad:** puede **repartir su tirada entre 2 objetos** (ej.: saca 5 → 2 FS en uno y 3 FS en otro).
-- **Rendimiento:** 2,5 puntos por turno, casi sin desperdicio, porque usa los puntos sobrantes en un segundo objeto.
+- **Habilidad:** **+1 a cada tirada** y puede **repartir sus puntos entre 2 objetos** (ej.: saca 4 → 5 puntos → 2 FS en uno y 3 FS en otro).
+- **Rendimiento:** 3,5 puntos por tirada cuando no sale X, casi sin desperdicio, porque usa los puntos sobrantes en un segundo objeto.
 - **Punto débil:** si reparte hacia dos objetos delicados, paga la penalización en ambos.
 - **Le conviene:** terminar objetos con pocas FS y cerrar habitaciones para conseguir recompensas.
 
@@ -46,7 +46,7 @@ Salta de un lado a otro sin perder el ritmo.
 
 ## 🏠 La casa (escenario por defecto)
 
-**Recibidor + 5 habitaciones · 22 objetos · 70 FS en total · 13 rondas**
+**Recibidor + 5 habitaciones · 22 objetos · 70 FS en total · 12 rondas de 3 turnos**
 
 🟤 = 1 ficha de suciedad · ⚠️ = objeto delicado (resta al dado)
 
@@ -155,17 +155,16 @@ El mazo tiene **17 cartas**: 11 consumibles y 6 objetos de limpieza. Como hay 5 
 
 ## 📊 Balance (referencia rápida)
 
-Con las 3 mascotas, el equipo limpia en promedio ≈ **9–10 FS por ronda** cuando no tiene que caminar (antes de penalizaciones y recompensas).
-Con movimiento se pierden turnos yendo de una habitación a otra, por eso el juego trae **13 rondas**.
+Cada ronda tiene **3 turnos** aunque jueguen menos mascotas (con 2 se alternan; con 1 juega los 3). El juego trae **12 rondas**.
 
-Simulación con un bot sencillo (las 3 mascotas van juntas, casi no usan cartas), 2000 partidas:
+Simulación con un bot sencillo (va a la habitación sucia más cercana, casi no usa cartas), 800 partidas:
 
-| Rondas | Victorias del bot |
+| Mascotas | Victorias del bot |
 |---|---|
-| 10 | 2 % |
-| 12 | 34 % |
-| **13** | **≈ 60 %** |
-| 14 | 81 % |
+| Perro + Gato + Conejo | ≈ 72 % |
+| Perro + Gato / Perro + Conejo | ≈ 85–88 % |
+| Gato + Conejo | ≈ 65 % |
+| Solo Perro / Gato / Conejo | ≈ 98 % / 86 % / 74 % |
 
 Un jugador que reparta a las mascotas y use bien las cartas debería ganar más seguido que el bot.
-Con menos mascotas conviene **subir el número de rondas** en el menú.
+En el editor del juego (**Plano y dificultad → PROBAR DIFICULTAD**) se puede medir cualquier cambio.
