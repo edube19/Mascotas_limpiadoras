@@ -45,7 +45,19 @@ juego/
 - ✅ Fase 4: animaciones, partículas y sonidos.
 - ✅ Fase 5: arte final pixel art (dibujado con código).
 - ✅ Fase 6: editor de escenario, prueba de dificultad y exportar Excel.
-- ⏳ Fase 7: build y publicación.
+- ✅ Fase 7: publicación automática en GitHub Pages.
+
+## Publicación (GitHub Pages)
+El juego está en **https://edube19.github.io/Mascotas_limpiadoras/** y se publica solo:
+- Cada push a `main` ejecuta el workflow [`.github/workflows/publicar.yml`](../.github/workflows/publicar.yml): instala, corre los tests, valida el Excel, arma el juego y lo publica. **Si un test falla, no se publica** (la versión anterior sigue en línea).
+- El prototipo original (`../index.html`) se publica en `/prototipo/`.
+- Se puede publicar a mano desde la pestaña **Actions** de GitHub → "Publicar juego" → *Run workflow*.
+- Requisito (una sola vez): en GitHub, **Settings → Pages → Source: "GitHub Actions"**.
+- El estado de cada publicación se ve en la pestaña **Actions** del repositorio.
+
+Para otro hosting (itch.io, Netlify…): `npm run build` y sube el contenido de `dist/` (usa rutas relativas, funciona en cualquier carpeta). En itch.io: comprime `dist/` en un .zip y súbelo como proyecto HTML.
+
+El favicon se genera desde el sprite del perro con `node scripts/favicon.mjs`.
 
 ## Cómo se juega en pantalla
 1. **Menú:** toca una mascota para que juegue o no, y pulsa **JUGAR**.

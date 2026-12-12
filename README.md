@@ -1,6 +1,6 @@
 # 🧹 Mascotas Limpiadoras
 
-Juego **cooperativo** pensado para mesa, aquí en versión prototipo para el navegador.
+Juego **cooperativo** pensado para mesa, con versión para el navegador en pixel art.
 Un perro, un gato y un conejo deben **limpiar la casa antes de que vuelvan los dueños**.
 
 > Detalle de personajes, objetos y cartas: ver [catalogo.md](catalogo.md).
@@ -8,9 +8,15 @@ Un perro, un gato y un conejo deben **limpiar la casa antes de que vuelvan los d
 
 ---
 
-## Cómo abrir el prototipo
+## 🎮 Jugar
+**Online:** https://edube19.github.io/Mascotas_limpiadoras/ (versión Phaser en pixel art, se actualiza sola con cada cambio en `main`).
+
+En tu computadora: ver [juego/README.md](juego/README.md) (`npm install` y `npm run dev` dentro de `juego/`).
+
+## Cómo abrir el prototipo original
+El primer prototipo (sin movimiento por la casa ni intercambio) sigue en `index.html` y online en https://edube19.github.io/Mascotas_limpiadoras/prototipo/.
 1. Haz doble clic en `index.html` (se abre en tu navegador).
-2. En el menú elige qué mascotas juegan (1 a 3). Las rondas se cambian en el editor o en el Excel.
+2. En el menú elige qué mascotas juegan (1 a 3) y cuántas rondas hay antes de que lleguen los dueños.
 3. Pulsa **▶ Jugar**.
 
 > Cargar/descargar Excel requiere conexión a internet (usa una librería online). El resto funciona sin conexión.
